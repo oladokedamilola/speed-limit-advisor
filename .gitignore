@@ -1,0 +1,44 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Virtual environment
+venv/
+ENV/
+env/
+.venv/
+
+# Django
+*.log
+*.pot
+*.pyc
+*.sqlite3
+db.sqlite3
+media/
+staticfiles/
+*.coverage
+.coverage.*
+
+# VSCode / IDE
+.vscode/
+.idea/
+*.sublime-project
+*.sublime-workspace
+
+# macOS
+.DS_Store
+
+# Node / frontend (if using npm for Leaflet or other JS packages)
+node_modules/
+npm-debug.log*
+yarn-error.log*
+
+# Pytest
+.pytest_cache/
+.cache/
+
+# Env files
+.env
+.env.*

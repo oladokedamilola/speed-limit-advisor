@@ -1,0 +1,170 @@
+{% extends 'base_user.html' %}
+
+{% block title %}Speed Advisor{% endblock %}
+
+{% block extra_css %}
+<style>
+    #map { height: 300px; }
+    .overspeed { background-color: #ffcccc !important; }
+    .okspeed { background-color: #ccffcc !important; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="row mb-3">
+    <div class="col-md-4">
+        <div class="card text-center" id="speed-card">
+            <div class="card-body">
+                <h5 class="card-title">Current Speed</h5>
+                <p class="card-text fs-2" id="current-speed">0 km/h</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center" id="limit-card">
+            <div class="card-body">
+                <h5 class="card-title">Speed Limit</h5>
+                <p class="card-text fs-2" id="speed-limit">-- km/h</p>
+            </div>
+        </div>
+    </div>
+    <div class="col-md-4">
+        <div class="card text-center" id="alert-card">
+            <div class="card-body">
+                <h5 class="card-title">Advisory</h5>
+                <p class="card-text fs-2" id="advisory">OK</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div id="map" class="mb-3"></div>
+<p id="road-name" class="fw-bold"></p>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+let map = L.map('map').setView([51.5079, -0.0877], 14);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+    attribution: '&copy; OpenStreetMap contributors'
+}).addTo(map);
+let marker = L.marker([51.5079, -0.0877]).addTo(map);
+
+let sessionId = null;
+
+async function sendLocation(lat, lon, speed) {
+    const payload = { lat, lon, speed };
+    if (sessionId) payload.session_id = sessionId;
+    const res = await fetch('/api/location', {
+        method: 'POST',
+        headers: {'Content-Type': 'application/json'},
+        body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    sessionId = data.session_id;
+}
+
+async function getSpeedLimit(lat, lon) {
+    const res = await fetch(`/api/speed-limit?lat=${lat}&lon=${lon}`);
+    return await res.json();
+}
+
+async function getAdvisory() {
+    const res = await fetch(`/api/advisory?session_id=${sessionId}`);
+    return await res.json();
+}
+
+function updateUI(advisoryData) {
+    document.getElementById('current-speed').textContent = advisoryData.current_speed + ' km/h';
+    document.getElementById('speed-limit').textContent = advisoryData.speed_limit + ' km/h';
+    document.getElementById('advisory').textContent = advisoryData.is_overspeed ? 'OVERSPEED' : 'OK';
+    document.getElementById('road-name').textContent = advisoryData.road_name || '';
+
+    const card = document.getElementById('speed-card');
+    if (advisoryData.is_overspeed) {
+        card.classList.add('overspeed');
+        card.classList.remove('okspeed');
+    } else {
+        card.classList.add('okspeed');
+        card.classList.remove('overspeed');
+    }
+}
+
+function updateMap(lat, lon) {
+    marker.setLatLng([lat, lon]);
+    map.setView([lat, lon]);
+}
+
+function trackDriver() {
+    if (!navigator.geolocation) {
+        alert('Geolocation is not supported by your browser');
+        return;
+    }
+
+    navigator.geolocation.watchPosition(async (position) => {
+        const lat = position.coords.latitude;
+        const lon = position.coords.longitude;
+        const speed = Math.round((position.coords.speed || 0) * 3.6); // m/s -> km/h
+
+        await sendLocation(lat, lon, speed);
+        updateMap(lat, lon);
+
+        const advisoryData = await getAdvisory();
+        updateUI(advisoryData);
+    }, (err) => {
+        console.error('Geolocation error', err);
+    }, { enableHighAccuracy: true, maximumAge: 1000 });
+}
+
+// Start tracking on page load
+trackDriver();
+
+
+
+let ws = null;
+
+function connectWebSocket() {
+    if (!sessionId) return;
+    ws = new WebSocket(`ws://${window.location.host}/ws/advisory/${sessionId}/`);
+
+    ws.onmessage = (event) => {
+        const data = JSON.parse(event.data);
+        updateUI(data);
+        if (data.is_overspeed) playBeep();
+    };
+
+    ws.onclose = () => {
+        console.log('WebSocket closed, reconnecting in 2s...');
+        setTimeout(connectWebSocket, 2000);
+    };
+}
+
+function playBeep() {
+    const ctx = new (window.AudioContext || window.webkitAudioContext)();
+    const oscillator = ctx.createOscillator();
+    oscillator.type = 'sine';
+    oscillator.frequency.setValueAtTime(600, ctx.currentTime);
+    oscillator.connect(ctx.destination);
+    oscillator.start();
+    oscillator.stop(ctx.currentTime + 0.3);
+}
+
+// After first GPS update, connect WebSocket
+navigator.geolocation.watchPosition(async (position) => {
+    const lat = position.coords.latitude;
+    const lon = position.coords.longitude;
+    const speed = Math.round((position.coords.speed || 0) * 3.6);
+
+    await sendLocation(lat, lon, speed);
+    updateMap(lat, lon);
+
+    if (!ws) connectWebSocket();
+}, (err) => {
+    console.error('Geolocation error', err);
+}, { enableHighAccuracy: true, maximumAge: 1000 });
+
+
+
+</script>
+{% endblock %}
