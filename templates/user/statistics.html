@@ -1,0 +1,46 @@
+{% extends 'base_user.html' %}
+{% block title %}Statistics - DriveSense{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Statistics & Reports</h2>
+    <canvas id="speedChart" style="max-width: 900px;"></canvas>
+</div>
+
+{% block extra_js %}
+<script>
+const ctx = document.getElementById('speedChart').getContext('2d');
+const chartData = {
+    labels: {{ speed_vs_limit|map(attribute='timestamp')|list|safe }},
+    datasets: [
+        {
+            label: 'Speed',
+            data: {{ speed_vs_limit|map(attribute='speed')|list|safe }},
+            borderColor: '#2E7D32',
+            fill: false,
+        },
+        {
+            label: 'Speed Limit',
+            data: {{ speed_vs_limit|map(attribute='limit')|list|safe }},
+            borderColor: '#FFEB3B',
+            fill: false,
+        }
+    ]
+};
+
+new Chart(ctx, {
+    type: 'line',
+    data: chartData,
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
+{% endblock %}

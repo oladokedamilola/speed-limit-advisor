@@ -1,0 +1,181 @@
+/* ----------------------------
+   DriveSense - Safety-Oriented Theme
+---------------------------- */
+
+/* Brand Colors */
+:root {
+    --primary-color: #2E7D32;
+    /* Forest green */
+    --secondary-color: #FFEB3B;
+    /* Yellow / buffer */
+    --alert-color: #D32F2F;
+    /* Red / overspeed */
+    --background-color: #FAFAFA;
+    /* Neutral background */
+    --text-color: #212121;
+    /* Dark gray for readability */
+}
+
+/* ----------------------------
+   Body & Typography
+---------------------------- */
+body {
+    background-color: var(--background-color);
+    color: var(--text-color);
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    margin: 0;
+    padding: 0;
+}
+
+h1,
+h2,
+h3,
+h4,
+h5,
+h6 {
+    color: var(--primary-color);
+    font-weight: 600;
+}
+
+/* ----------------------------
+   Navbar & Sidebar
+---------------------------- */
+.navbar,
+.sidebar {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.navbar a,
+.sidebar a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.navbar a:hover,
+.sidebar a:hover {
+    text-decoration: underline;
+}
+
+/* ----------------------------
+   Cards & Panels
+---------------------------- */
+.card {
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
+    background-color: #fff;
+    margin-bottom: 1rem;
+}
+
+.card .card-title {
+    font-weight: 600;
+}
+
+/* ----------------------------
+   Speed Display & Alerts
+---------------------------- */
+.speed-safe {
+    background-color: var(--primary-color);
+    color: #fff;
+}
+
+.speed-buffer {
+    background-color: var(--secondary-color);
+    color: #212121;
+}
+
+.speed-alert {
+    background-color: var(--alert-color);
+    color: #fff;
+}
+
+/* Advisory card styling */
+#advisory {
+    font-weight: bold;
+    font-size: 1.5rem;
+    padding: 0.5rem;
+    text-align: center;
+    border-radius: 0.25rem;
+}
+
+/* ----------------------------
+   Buttons
+---------------------------- */
+.btn-primary {
+    background-color: var(--primary-color);
+    border-color: var(--primary-color);
+    color: #fff;
+}
+
+.btn-primary:hover {
+    background-color: #256B28;
+    border-color: #256B28;
+}
+
+.btn-warning {
+    background-color: var(--secondary-color);
+    border-color: var(--secondary-color);
+    color: #212121;
+}
+
+.btn-danger {
+    background-color: var(--alert-color);
+    border-color: var(--alert-color);
+    color: #fff;
+}
+
+/* ----------------------------
+   Map Styles
+---------------------------- */
+#map {
+    border: 2px solid var(--primary-color);
+    border-radius: 0.5rem;
+}
+
+/* Marker popups */
+.leaflet-popup-content-wrapper {
+    background-color: #fff;
+    color: var(--text-color);
+    font-weight: 500;
+}
+
+.leaflet-popup-tip {
+    background-color: var(--primary-color);
+}
+
+/* ----------------------------
+   Misc Utilities
+---------------------------- */
+.text-primary {
+    color: var(--primary-color) !important;
+}
+
+.text-secondary {
+    color: var(--secondary-color) !important;
+}
+
+.text-alert {
+    color: var(--alert-color) !important;
+}
+
+.bg-primary {
+    background-color: var(--primary-color) !important;
+    color: #fff;
+}
+
+.bg-secondary {
+    background-color: var(--secondary-color) !important;
+    color: #212121;
+}
+
+.bg-alert {
+    background-color: var(--alert-color) !important;
+    color: #fff;
+}
+
+.container {
+    max-width: 1200px;
+    margin: auto;
+    padding: 1rem;
+}

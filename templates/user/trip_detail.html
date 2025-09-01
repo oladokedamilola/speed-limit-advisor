@@ -1,0 +1,63 @@
+{% extends 'base_user.html' %}
+{% block title %}Trip Details - DriveSense{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"/>
+<style>
+#trip-map { height: 500px; margin-bottom: 20px; border-radius:0.5rem; box-shadow:0 2px 8px rgba(0,0,0,0.1);}
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="container mt-4">
+    <h2>Trip {{ trip.id }}</h2>
+    <p>Start: {{ trip.start_time|date:"Y-m-d H:i" }} | End: {{ trip.end_time|date:"Y-m-d H:i"|default:"In Progress" }}</p>
+
+    <div id="trip-map"></div>
+
+    <h4>Location Records</h4>
+    <div class="table-responsive">
+        <table class="table table-striped table-hover">
+            <thead class="table-dark">
+                <tr>
+                    <th>Timestamp</th>
+                    <th>Latitude</th>
+                    <th>Longitude</th>
+                    <th>Speed (km/h)</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for loc in locations %}
+                <tr>
+                    <td>{{ loc.timestamp|date:"Y-m-d H:i:s" }}</td>
+                    <td>{{ loc.latitude }}</td>
+                    <td>{{ loc.longitude }}</td>
+                    <td>{{ loc.speed_kmh|default:"--" }}</td>
+                </tr>
+                {% empty %}
+                <tr><td colspan="4" class="text-center">No location data.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<script>
+const map = L.map('trip-map').setView([0,0], 13);
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {maxZoom:19}).addTo(map);
+
+const latlngs = [
+    {% for loc in locations %}
+        [{{ loc.latitude }}, {{ loc.longitude }}]{% if not forloop.last %},{% endif %}
+    {% endfor %}
+];
+
+const polyline = L.polyline(latlngs, {color:'#2E7D32'}).addTo(map);
+if(latlngs.length > 0){
+    map.fitBounds(polyline.getBounds());
+}
+</script>
+{% endblock %}

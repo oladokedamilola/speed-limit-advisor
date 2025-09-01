@@ -1,0 +1,183 @@
+{% extends 'base_user.html' %}
+
+{% block title %}Dashboard - DriveSense{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+<style>
+/* Greeting */
+.dashboard-greeting {
+    text-align: center;
+    font-size: 1.5rem;
+    margin: 20px 0;
+    font-weight: 500;
+}
+
+/* User Details Card */
+.user-card {
+    max-width: 600px;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+    background-color: #fff;
+    margin: 20px auto;
+}
+
+.user-card img {
+    object-fit: cover;
+    border: 2px solid var(--primary-color);
+}
+
+.user-card .row {
+    margin: 0;
+}
+.user-card .col {
+    padding: 0 8px;
+}
+.user-card .fw-bold {
+    color: var(--primary-color);
+}
+
+/* Summary Cards */
+.summary-card {
+    border-radius: 0.5rem;
+    padding: 20px;
+    color: #fff;
+    margin-bottom: 20px;
+    text-align: center;
+}
+.summary-card h3 {
+    font-size: 2rem;
+    margin-bottom: 10px;
+}
+
+/* Table */
+.table-responsive {
+    margin-top: 20px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Greeting Message -->
+<div class="dashboard-greeting">
+    {{ greeting_message|safe }}
+</div>
+
+<!-- User Details Card -->
+<div class="card user-card">
+    <div class="row g-0 align-items-center">
+        <div class="col-auto p-3">
+            {% if user.profile_image %}
+                <img src="{{ user.profile_image.url }}" class="rounded-circle" alt="Profile" width="100" height="100">
+            {% else %}
+                <img src="{% static 'images/default-profile.png' %}" class="rounded-circle" alt="Profile" width="100" height="100">
+            {% endif %}
+        </div>
+        <div class="col p-3">
+            <div class="row mb-1"><div class="col-4 fw-bold">Full Name:</div><div class="col-8">{{ user.full_name|default:"N/A" }}</div></div>
+            <div class="row mb-1"><div class="col-4 fw-bold">Email:</div><div class="col-8">{{ user.email }}</div></div>
+            <div class="row mb-1"><div class="col-4 fw-bold">DOB:</div><div class="col-8">{{ user.date_of_birth|date:"Y-m-d"|default:"N/A" }}</div></div>
+            <div class="row mb-1"><div class="col-4 fw-bold">Phone:</div><div class="col-8">{{ user.phone_number|default:"N/A" }}</div></div>
+            <div class="row mb-1"><div class="col-4 fw-bold">Address:</div><div class="col-8">{{ user.address|default:"N/A" }}</div></div>
+            <div class="row mb-0"><div class="col-4 fw-bold">Bio:</div><div class="col-8">{{ user.bio|default:"N/A" }}</div></div>
+        </div>
+    </div>
+</div>
+
+<!-- Summary Cards -->
+<div class="container">
+    <div class="row text-center">
+        <div class="col-md-3">
+            <div class="summary-card" style="background-color: var(--primary-color);">
+                <h3>{{ total_trips|default:0 }}</h3>
+                <p>Total Trips</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="summary-card" style="background-color: var(--secondary-color); color:#212121;">
+                <h3>{{ total_distance|default:0 }} km</h3>
+                <p>Total Distance</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="summary-card" style="background-color: var(--alert-color);">
+                <h3>{{ total_alerts|default:0 }}</h3>
+                <p>Alerts Triggered</p>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="summary-card" style="background-color: #1976D2;">
+                <h3>{{ max_speed|default:0 }} km/h</h3>
+                <p>Max Speed</p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Recent Trips Table -->
+<div class="container table-responsive">
+    <h4 class="mt-4">Recent Trips</h4>
+    <table class="table table-striped table-hover">
+        <thead class="table-dark">
+            <tr>
+                <th>Trip Name</th>
+                <th>Date</th>
+                <th>Duration</th>
+                <th>Distance (km)</th>
+                <th>Max Speed</th>
+                <th>Alerts</th>
+                <th>Action</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for trip in recent_trips %}
+            <tr>
+                <td>{{ trip.name }}</td>
+                <td>{{ trip.date|date:"Y-m-d" }}</td>
+                <td>{{ trip.duration }}</td>
+                <td>{{ trip.distance }}</td>
+                <td>{{ trip.max_speed }}</td>
+                <td>{{ trip.alerts }}</td>
+                <td>
+                    <a href="{% url 'trip_detail' trip.id %}" class="btn btn-sm btn-primary"><i class="bi bi-eye-fill"></i> View</a>
+                </td>
+            </tr>
+            {% empty %}
+            <tr><td colspan="7" class="text-center">No trips yet</td></tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Alerts Stats Chart Placeholder -->
+<div class="container mt-4">
+    <h4>Alerts Overview</h4>
+    <canvas id="alertsChart" style="width:100%; max-width:700px;"></canvas>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+const ctx = document.getElementById('alertsChart').getContext('2d');
+const alertsChart = new Chart(ctx, {
+    type: 'bar',
+    data: {
+        labels: {{ alerts_over_time.labels|safe }},
+        datasets: [{
+            label: 'Alerts',
+            data: {{ alerts_over_time.data|safe }},
+            backgroundColor: '{{ alert_color|default:"#D32F2F" }}'
+        }]
+    },
+    options: {
+        responsive: true,
+        scales: {
+            y: { beginAtZero: true }
+        }
+    }
+});
+</script>
+{% endblock %}

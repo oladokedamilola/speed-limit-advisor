@@ -1,0 +1,40 @@
+{% extends 'base.html' %}
+
+{% block title %}Terms & Privacy{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <h1 class="text-center mb-4"><i class="bi bi-file-text-fill"></i> Terms of Service & Privacy Policy</h1>
+        <p class="text-center mb-5">Please read these terms carefully before using DriveSense.</p>
+
+        <div class="mb-4">
+            <h3>1. Acceptance of Terms</h3>
+            <p>By using DriveSense, you agree to comply with these Terms of Service and Privacy Policy.</p>
+        </div>
+
+        <div class="mb-4">
+            <h3>2. User Data & Privacy</h3>
+            <p>Your GPS location, driving speed, and trip data are securely stored and used to provide speed advisory services only. We respect your privacy and do not share your data with third parties without consent.</p>
+        </div>
+
+        <div class="mb-4">
+            <h3>3. Usage Guidelines</h3>
+            <p>DriveSense is intended for safe driving guidance. Users must obey all local traffic laws and regulations.</p>
+        </div>
+
+        <div class="mb-4">
+            <h3>4. Liability</h3>
+            <p>DriveSense provides advisory alerts, but the user remains responsible for driving safely. We are not liable for any incidents while using the system.</p>
+        </div>
+
+        <div class="text-center mt-5">
+            <a href="{% url 'home' %}" class="btn btn-primary"><i class="bi bi-house-fill"></i> Back to Home</a>
+        </div>
+    </div>
+</section>
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends 'base.html' %}
+
+{% block title %}About DriveSense{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+{% endblock %}
+
+{% block content %}
+<section class="py-5 bg-light">
+    <div class="container">
+        <h1 class="text-center mb-4"><i class="bi bi-info-circle-fill"></i> About DriveSense</h1>
+        <p class="lead text-center mb-5">
+            DriveSense is a real-time speed advisory system designed to help drivers stay safe and compliant.
+        </p>
+        <div class="row align-items-center">
+            <div class="col-md-6">
+                <img src="{% static 'images/about-dashboard.png' %}" alt="DriveSense Dashboard" class="img-fluid rounded shadow">
+            </div>
+            <div class="col-md-6">
+                <h3>Our Mission</h3>
+                <p>To make every journey safer by providing instant speed limit alerts and insightful driving analytics.</p>
+                <h3>Our Technology</h3>
+                <p>DriveSense integrates GPS, OpenStreetMap speed limits, real-time WebSocket alerts, and an intuitive interface to ensure safe driving.</p>
+                <h3>Why Choose DriveSense?</h3>
+                <ul class="list-unstyled">
+                    <li><i class="bi bi-check-circle-fill text-success"></i> Real-time speed advisory</li>
+                    <li><i class="bi bi-check-circle-fill text-success"></i> Interactive map visualization</li>
+                    <li><i class="bi bi-check-circle-fill text-success"></i> Trip analytics and reports</li>
+                    <li><i class="bi bi-check-circle-fill text-success"></i> Safety-first design</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</section>
+{% endblock %}

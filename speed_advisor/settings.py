@@ -29,10 +29,12 @@ INSTALLED_APPS = [
 
      # Third-party
     "rest_framework",
+
     # Project apps
     "location",
     "speed_limits",
     "alerts",
+    "users",
 ]
 
 INSTALLED_APPS += ["channels"]
@@ -107,6 +109,12 @@ AUTH_PASSWORD_VALIDATORS = [
         'NAME': 'django.contrib.auth.password_validation.NumericPasswordValidator',
     },
 ]
+
+AUTH_USER_MODEL = "users.CustomUser"
+
+# Optional: login redirect
+LOGIN_REDIRECT_URL = "dashboard"
+LOGOUT_REDIRECT_URL = "home"
 
 
 # Internationalization

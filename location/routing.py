@@ -2,5 +2,5 @@ from django.urls import re_path
 from . import consumers
 
 websocket_urlpatterns = [
-    re_path(r'ws/advisory/(?P<session_id>\w+)/$', consumers.AdvisoryConsumer.as_asgi()),
+    re_path(r'ws/live_drive/(?P<session_id>\w+)/$', consumers.LiveDriveConsumer.as_asgi()),
 ]

@@ -1,0 +1,158 @@
+{% extends 'base_user.html' %}
+
+{% block title %}Live Drive - DriveSense{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+8tW6G8bEL1E4/7KY5zBRY6+VgZZj5TX3p3iR4kIU=" crossorigin=""/>
+<style>
+.live-drive-container {
+    margin: 20px auto;
+    max-width: 900px;
+}
+
+/* Speed & Limit Panels */
+.speed-panel {
+    display: flex;
+    justify-content: space-around;
+    margin-bottom: 20px;
+}
+.speed-card {
+    width: 45%;
+    border-radius: 0.5rem;
+    padding: 20px;
+    text-align: center;
+    color: #fff;
+    font-weight: 600;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+.speed-card h2 {
+    font-size: 3rem;
+    margin-bottom: 5px;
+}
+.speed-card p {
+    font-size: 1.2rem;
+}
+
+/* Advisory Panel */
+.advisory-panel {
+    text-align: center;
+    font-size: 1.5rem;
+    padding: 15px;
+    border-radius: 0.5rem;
+    font-weight: 600;
+    margin-bottom: 20px;
+}
+
+/* Map */
+#live-map {
+    height: 500px;
+    border-radius: 0.5rem;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="live-drive-container">
+
+    <!-- Speed / Limit Panels -->
+    <div class="speed-panel">
+        <div id="current-speed" class="speed-card" style="background-color: var(--primary-color);">
+            <h2>0 km/h</h2>
+            <p>Current Speed</p>
+        </div>
+        <div id="current-limit" class="speed-card" style="background-color: var(--secondary-color); color:#212121;">
+            <h2>-- km/h</h2>
+            <p>Speed Limit</p>
+        </div>
+    </div>
+
+    <!-- Advisory Alert Panel -->
+    <div id="advisory-alert" class="advisory-panel" style="background-color: #FAFAFA; color:#212121;">
+        Stay Safe! 🚗
+    </div>
+
+    <!-- Map -->
+    <div id="live-map"></div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-o9N1jVwS1S1h8lGzv9u8Io+RiyQnB6JCljZ4HcB9D9Y=" crossorigin=""></script>
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    // --- Map Setup ---
+    const map = L.map('live-map').setView([0, 0], 15);
+    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+        maxZoom: 19,
+    }).addTo(map);
+
+    const marker = L.marker([0,0]).addTo(map);
+    const polyline = L.polyline([], {color: '#2E7D32'}).addTo(map);
+
+    // --- WebSocket Setup ---
+    const sessionId = "{{ request.user.id }}";  // adjust if using separate session ID
+    const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
+    const socket = new WebSocket(`${wsScheme}://${window.location.host}/ws/live_drive/${sessionId}/`);
+
+    socket.onopen = () => console.log("WebSocket connected.");
+    socket.onclose = () => console.log("WebSocket disconnected.");
+
+    socket.onmessage = function(e) {
+        const data = JSON.parse(e.data);
+        updateUI(data);
+    };
+
+    function updateUI(data) {
+        // Speed / Limit
+        document.querySelector("#current-speed h2").textContent = data.driver_speed + " km/h";
+        document.querySelector("#current-limit h2").textContent = (data.speed_limit ?? "--") + " km/h";
+
+        // Advisory
+        const advisoryEl = document.querySelector("#advisory-alert");
+        if(data.alert) {
+            advisoryEl.textContent = "⚠️ Overspeed! Slow down!";
+            advisoryEl.style.backgroundColor = "#D32F2F";
+            advisoryEl.style.color = "#fff";
+            // Play audio alert
+            const audio = new Audio("{% static 'sounds/alert.mp3' %}");
+            audio.play();
+        } else {
+            advisoryEl.textContent = "✅ Safe driving";
+            advisoryEl.style.backgroundColor = "#2E7D32";
+            advisoryEl.style.color = "#fff";
+        }
+
+        // Update Map
+        if(data.lat && data.lon) {
+            const latlng = [data.lat, data.lon];
+            marker.setLatLng(latlng);
+            polyline.addLatLng(latlng);
+            map.setView(latlng);
+        }
+    }
+
+    // --- Geolocation & Send to WebSocket ---
+    function sendLocation() {
+        if(navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(position => {
+                const payload = {
+                    lat: position.coords.latitude,
+                    lon: position.coords.longitude,
+                    speed: Math.round(position.coords.speed * 3.6 || 0) // m/s -> km/h
+                };
+                socket.send(JSON.stringify(payload));
+            });
+        } else {
+            console.warn("Geolocation not supported by browser.");
+        }
+    }
+
+    // Send location every 5 seconds
+    setInterval(sendLocation, 5000);
+});
+</script>
+{% endblock %}

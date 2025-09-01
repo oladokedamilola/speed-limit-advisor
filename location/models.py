@@ -24,3 +24,14 @@ class LocationRecord(models.Model):
 
     def __str__(self):
         return f"{self.latitude:.5f},{self.longitude:.5f} @ {self.timestamp.isoformat()}"
+
+
+class DrivingAlert(models.Model):
+    location = models.ForeignKey(LocationRecord, on_delete=models.CASCADE, related_name="alerts")
+    speed_limit = models.FloatField()
+    alert_triggered = models.BooleanField(default=False)
+    buffer_kmh = models.FloatField(default=5.0)
+    created_at = models.DateTimeField(auto_now_add=True)
+
+    def __str__(self):
+        return f"Alert at {self.location} - {'OVERSPEED' if self.alert_triggered else 'SAFE'}"

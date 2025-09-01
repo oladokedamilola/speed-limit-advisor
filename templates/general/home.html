@@ -1,0 +1,181 @@
+{% extends 'base.html' %}
+
+{% block title %}DriveSense - Drive Smarter, Drive Safer{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+<style>
+/* Hero Section */
+.hero {
+    background: url('{% static "images/hero-road.jpg" %}') no-repeat center center;
+    background-size: cover;
+    color: #212121;
+    padding: 120px 0;
+    text-align: center;
+}
+.hero h1 {
+    color: var(--primary-color);
+    font-size: 3rem;
+    font-weight: 700;
+}
+.hero h3 {
+    color: var(--text-color);
+    font-weight: 400;
+    margin-bottom: 30px;
+}
+.hero .btn-primary {
+    margin-right: 15px;
+}
+
+/* Features Section */
+.feature-card {
+    border-radius: 0.5rem;
+    text-align: center;
+    padding: 30px 20px;
+    margin-bottom: 30px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+.feature-card i {
+    font-size: 2.5rem;
+    color: var(--primary-color);
+    margin-bottom: 15px;
+}
+
+/* How It Works */
+.steps {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-around;
+}
+.step {
+    flex: 1 1 250px;
+    text-align: center;
+    padding: 20px;
+}
+.step i {
+    font-size: 3rem;
+    color: var(--secondary-color);
+    margin-bottom: 15px;
+}
+
+/* CTA Section */
+.cta {
+    background-color: var(--primary-color);
+    color: #fff;
+    text-align: center;
+    padding: 60px 20px;
+}
+.cta h2 {
+    font-weight: 700;
+    margin-bottom: 20px;
+}
+
+/* Footer */
+footer {
+    background-color: #212121;
+    color: #FAFAFA;
+    padding: 30px 20px;
+    text-align: center;
+}
+footer a {
+    color: var(--secondary-color);
+    margin: 0 10px;
+}
+</style>
+{% endblock %}
+
+{% block content %}
+
+<!-- Hero Section -->
+<section class="hero">
+    <div class="container">
+        <h1>Drive Smarter. Drive Safer.</h1>
+        <h3>Real-time speed advisory and driver safety system for every road.</h3>
+        <a href="{% url 'signup' %}" class="btn btn-primary btn-lg">Get Started</a>
+        <a href="#features" class="btn btn-warning btn-lg">Learn More</a>
+    </div>
+</section>
+
+<!-- Features Section -->
+<section id="features" class="py-5">
+    <div class="container">
+        <h2 class="text-center mb-5">Why Choose DriveSense?</h2>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <i class="bi bi-speedometer2"></i>
+                    <h5>Real-Time Speed Monitoring</h5>
+                    <p>Track your speed and stay within limits on any road.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <i class="bi bi-bell-fill"></i>
+                    <h5>Instant Advisory Alerts</h5>
+                    <p>Receive visual and audio alerts for overspeeding immediately.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <i class="bi bi-geo-alt-fill"></i>
+                    <h5>Trip History & Insights</h5>
+                    <p>Review your trips and analyze your driving behavior over time.</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="feature-card">
+                    <i class="bi bi-shield-fill-check"></i>
+                    <h5>Safety-Oriented Design</h5>
+                    <p>Easy-to-read interface with color-coded alerts for your safety.</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- How It Works Section -->
+<section id="how-it-works" class="py-5 bg-light">
+    <div class="container">
+        <h2 class="text-center mb-5">How DriveSense Works</h2>
+        <div class="steps">
+            <div class="step">
+                <i class="bi bi-car-front-fill"></i>
+                <h5>Start Your Drive</h5>
+                <p>GPS detects your current location automatically.</p>
+            </div>
+            <div class="step">
+                <i class="bi bi-speedometer"></i>
+                <h5>Monitor Speed</h5>
+                <p>DriveSense fetches speed limits and evaluates your speed in real-time.</p>
+            </div>
+            <div class="step">
+                <i class="bi bi-bell"></i>
+                <h5>Receive Alerts</h5>
+                <p>Get instant visual and audio notifications if you exceed limits.</p>
+            </div>
+        </div>
+    </div>
+</section>
+
+<!-- CTA Section -->
+<section class="cta">
+    <div class="container">
+        <h2>Start Your Safe Driving Journey Today</h2>
+        <a href="{% url 'signup' %}" class="btn btn-light btn-lg">Sign Up Free</a>
+    </div>
+</section>
+
+<!-- Footer -->
+<footer>
+    <div class="container">
+        <p>&copy; {{ now.year }} DriveSense. All rights reserved.</p>
+        <div>
+            <a href="{% url 'about' %}">About</a> |
+            <a href="{% url 'contact' %}">Contact</a> |
+            <a href="{% url 'terms' %}">Terms</a> |
+            <a href="{% url 'privacy' %}">Privacy</a>
+        </div>
+    </div>
+</footer>
+
+{% endblock %}
