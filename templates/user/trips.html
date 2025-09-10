@@ -1,4 +1,5 @@
 {% extends 'base_user.html' %}
+{% load static %}
 {% block title %}My Trips - DriveSense{% endblock %}
 
 {% block content %}
@@ -12,7 +13,6 @@
                     <th>Start Time</th>
                     <th>End Time</th>
                     <th>Total Alerts</th>
-                    <th>Action</th>
                 </tr>
             </thead>
             <tbody>
@@ -22,11 +22,6 @@
                     <td>{{ trip.start_time|date:"Y-m-d H:i" }}</td>
                     <td>{{ trip.end_time|date:"Y-m-d H:i"|default:"In Progress" }}</td>
                     <td>{{ trip.total_alerts }}</td>
-                    <td>
-                        <a href="{% url 'trip_detail' trip.id %}" class="btn btn-sm btn-primary">
-                            <i class="bi bi-eye-fill"></i> View
-                        </a>
-                    </td>
                 </tr>
                 {% empty %}
                 <tr><td colspan="5" class="text-center">No trips recorded yet.</td></tr>
@@ -34,5 +29,30 @@
             </tbody>
         </table>
     </div>
+
+    <!-- Pagination Controls -->
+    {% if trips.has_previous or trips.has_next %}
+    <nav aria-label="Trips pagination">
+        <ul class="pagination justify-content-center">
+            {% if trips.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ trips.previous_page_number }}">Previous</a>
+            </li>
+            {% endif %}
+
+            <li class="page-item disabled">
+                <span class="page-link">
+                    Page {{ trips.number }} of {{ trips.paginator.num_pages }}
+                </span>
+            </li>
+
+            {% if trips.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?page={{ trips.next_page_number }}">Next</a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
+    {% endif %}
 </div>
 {% endblock %}

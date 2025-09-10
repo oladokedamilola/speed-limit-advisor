@@ -1,28 +1,50 @@
 {% extends 'base.html' %}
-
+{% load static %}
 {% block title %}DriveSense - Drive Smarter, Drive Safer{% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+
+{% block content %}
 <style>
 /* Hero Section */
 .hero {
-    background: url('{% static "images/hero-road.jpg" %}') no-repeat center center;
+    background: url('{% static "images/hero-road.jpeg" %}') no-repeat center center;
     background-size: cover;
-    color: #212121;
+    color: #fff; /* Make all text white by default */
     padding: 120px 0;
     text-align: center;
+    position: relative;
 }
+
+.hero-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.5); /* Keep the overlay */
+    z-index: 1;
+}
+
+.hero .container {
+    z-index: 2;
+    position: relative;
+}
+
 .hero h1 {
-    color: var(--primary-color);
+    color: #ffffff; /* Brighter */
     font-size: 3rem;
-    font-weight: 700;
+    font-weight: 800;
+    text-shadow: 0 2px 6px rgba(0,0,0,0.5); /* Optional shadow for contrast */
 }
+
 .hero h3 {
-    color: var(--text-color);
-    font-weight: 400;
+    color: #eaeaea; /* Slightly dimmer but still bright */
+    font-weight: 500;
     margin-bottom: 30px;
+    text-shadow: 0 1px 4px rgba(0,0,0,0.4);
 }
+
 .hero .btn-primary {
     margin-right: 15px;
 }
@@ -82,19 +104,28 @@ footer a {
     margin: 0 10px;
 }
 </style>
-{% endblock %}
-
-{% block content %}
-
 <!-- Hero Section -->
-<section class="hero">
-    <div class="container">
-        <h1>Drive Smarter. Drive Safer.</h1>
-        <h3>Real-time speed advisory and driver safety system for every road.</h3>
-        <a href="{% url 'signup' %}" class="btn btn-primary btn-lg">Get Started</a>
+<section class="hero position-relative text-white">
+    <div class="hero-overlay"></div>
+    <div class="container position-relative z-2 text-center py-5">
+        <h1 class="display-4 fw-bold">Drive Smarter. Drive Safer.</h1>
+        <h3 class="mb-4">Real-time speed advisory and driver safety system for every road.</h3>
+
+        {% if user.is_authenticated %}
+            {% if user.is_superuser %}
+                <a href="{% url 'admin:index' %}" class="btn btn-primary btn-lg me-3">Admin Dashboard</a>
+            {% else %}
+                <a href="{% url 'dashboard' %}" class="btn btn-primary btn-lg me-3">Go to Dashboard</a>
+            {% endif %}
+        {% else %}
+            <a href="{% url 'register' %}" class="btn btn-primary btn-lg me-3">Get Started</a>
+        {% endif %}
+
         <a href="#features" class="btn btn-warning btn-lg">Learn More</a>
     </div>
 </section>
+
+
 
 <!-- Features Section -->
 <section id="features" class="py-5">
@@ -117,7 +148,7 @@ footer a {
             </div>
             <div class="col-md-3">
                 <div class="feature-card">
-                    <i class="bi bi-geo-alt-fill"></i>
+                    <i class="bi bi-journal-text"></i> <!-- Changed -->
                     <h5>Trip History & Insights</h5>
                     <p>Review your trips and analyze your driving behavior over time.</p>
                 </div>
@@ -132,6 +163,7 @@ footer a {
         </div>
     </div>
 </section>
+
 
 <!-- How It Works Section -->
 <section id="how-it-works" class="py-5 bg-light">
@@ -157,25 +189,15 @@ footer a {
     </div>
 </section>
 
+
+{% if not user.is_authenticated %}
 <!-- CTA Section -->
 <section class="cta">
     <div class="container">
         <h2>Start Your Safe Driving Journey Today</h2>
-        <a href="{% url 'signup' %}" class="btn btn-light btn-lg">Sign Up Free</a>
+        <a href="{% url 'register' %}" class="btn btn-light btn-lg">Sign Up Free</a>
     </div>
 </section>
-
-<!-- Footer -->
-<footer>
-    <div class="container">
-        <p>&copy; {{ now.year }} DriveSense. All rights reserved.</p>
-        <div>
-            <a href="{% url 'about' %}">About</a> |
-            <a href="{% url 'contact' %}">Contact</a> |
-            <a href="{% url 'terms' %}">Terms</a> |
-            <a href="{% url 'privacy' %}">Privacy</a>
-        </div>
-    </div>
-</footer>
+{% endif %}
 
 {% endblock %}

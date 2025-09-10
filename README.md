@@ -54,47 +54,6 @@ speed\_advisor/
 
 ````
 
----
-
-## Setup Instructions
-
-1. **Clone the repository**
-```bash
-git clone <your-repo-url>
-cd speed_advisor
-````
-
-2. **Create a virtual environment**
-
-```bash
-python -m venv venv
-source venv/bin/activate   # Linux/macOS
-venv\Scripts\activate      # Windows
-```
-
-3. **Install dependencies**
-
-```bash
-pip install -r requirements.txt
-```
-
-4. **Apply migrations**
-
-```bash
-python manage.py migrate
-```
-
-5. **Run the development server**
-
-```bash
-python manage.py runserver
-```
-
-6. **Access the dashboard**
-   Open `http://127.0.0.1:8000/dashboard` in your browser.
-
----
-
 ## Running Tests
 
 We use `pytest` for unit and integration tests:
@@ -107,7 +66,7 @@ pytest -v
 
 ---
 
-## GPX Simulation (Optional)
+## GPX Simulation
 
 Simulate a moving vehicle with a GPX file:
 

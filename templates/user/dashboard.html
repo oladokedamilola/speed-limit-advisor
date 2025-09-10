@@ -1,183 +1,783 @@
 {% extends 'base_user.html' %}
+{% load static humanize %}
 
 {% block title %}Dashboard - DriveSense{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/styles.css' %}">
 <style>
-/* Greeting */
-.dashboard-greeting {
-    text-align: center;
-    font-size: 1.5rem;
-    margin: 20px 0;
-    font-weight: 500;
-}
+  /* Dashboard Main Container */
+  .dashboard-content {
+      padding: 1rem;
+      max-width: 1200px;
+      margin: 0 auto;
+      width: 100%;
+      overflow-x: hidden;
+  }
 
-/* User Details Card */
-.user-card {
-    max-width: 600px;
-    border-radius: 0.5rem;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-    background-color: #fff;
-    margin: 20px auto;
-}
+  /* Greeting */
+  .dashboard-greeting {
+      text-align: center;
+      font-size: 1.75rem;
+      margin: 1.5rem 0 2rem;
+      font-weight: 600;
+      color: var(--primary-color);
+      width: 100%;
+  }
 
-.user-card img {
-    object-fit: cover;
-    border: 2px solid var(--primary-color);
-}
+  /* User Details Card */
+  .user-card {
+      max-width: 100%;
+      margin: 0 auto 2rem;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      background-color: #fff;
+      width: 100%;
+      padding: 1rem;
+  }
 
-.user-card .row {
-    margin: 0;
-}
-.user-card .col {
-    padding: 0 8px;
-}
-.user-card .fw-bold {
-    color: var(--primary-color);
-}
+  .user-card .row {
+      margin: 0;
+      width: 100%;
+  }
 
-/* Summary Cards */
-.summary-card {
-    border-radius: 0.5rem;
-    padding: 20px;
+  .user-card .col {
+      padding: 0 0.5rem;
+  }
+
+  .user-card img {
+      border-radius: 50%;
+      border: 3px solid var(--primary-color);
+      width: 120px;
+      height: 120px;
+      object-fit: cover;
+  }
+
+  /* Summary Cards */
+  .summary-card {
+    border-radius: 0.75rem;
+    padding: 1.5rem 1rem;
     color: #fff;
-    margin-bottom: 20px;
+    margin-bottom: 1.5rem;
     text-align: center;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+    cursor: default;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    height: 160px; /* Increased height */
+    width: 100%;
 }
+
+.summary-card:hover {
+    transform: translateY(-5px);
+}
+
 .summary-card h3 {
     font-size: 2rem;
-    margin-bottom: 10px;
+    font-weight: 700;
+    margin-bottom: 0.25rem;
+    line-height: 1.1;
 }
 
-/* Table */
-.table-responsive {
-    margin-top: 20px;
+.summary-card p {
+    font-size: 1.1rem;
+    font-weight: 600;
+    margin: 0;
 }
+
+.summary-cards-row {
+    margin-bottom: 2rem;
+    width: 100%;
+}   
+
+  /* Chart Cards Grid */
+  .chart-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.5rem;
+      margin-bottom: 2rem;
+      width: 100%;
+  }
+
+  .chart-card {
+      background: white;
+      border-radius: 0.75rem;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+      padding: 1.5rem;
+      border: 1px solid #e9ecef;
+      display: flex;
+      flex-direction: column;
+      height: 380px; /* Square-ish proportion */
+      width: 100%;
+  }
+
+  .chart-card-header {
+      display: flex;
+      align-items: center;
+      margin-bottom: 1.25rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid #e9ecef;
+  }
+
+  .chart-card-header i {
+      font-size: 1.5rem;
+      margin-right: 0.75rem;
+      color: var(--primary-color);
+  }
+
+  .chart-card-header h4 {
+      margin: 0;
+      color: #2c3e50;
+      font-weight: 600;
+  }
+
+  .chart-container {
+      flex: 1;
+      min-height: 250px;
+      position: relative;
+      width: 100%;
+  }
+
+  .chart-placeholder {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      color: #6c757d;
+  }
+
+  .chart-placeholder i {
+      font-size: 3rem;
+      margin-bottom: 1rem;
+      opacity: 0.5;
+  }
+
+  /* Table */
+  .table-responsive {
+      margin-top: 1.5rem;
+      width: 100%;
+      overflow-x: auto;
+  }
+
+  .table {
+      border-radius: 0.5rem;
+      overflow: hidden;
+      width: 100%;
+  }
+
+  .table thead th {
+      background-color: var(--primary-color);
+      color: #fff;
+      border: none;
+      font-weight: 600;
+  }
+
+  .table tbody tr:hover {
+      background-color: #e8f5e9;
+      cursor: pointer;
+  }
+
+  .table td, .table th {
+      vertical-align: middle;
+      padding: 1rem;
+  }
+
+  /* Responsive tweaks */
+  @media (max-width: 1199.98px) {
+    .chart-grid {
+        grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    }
+  }
+
+  @media (max-width: 991.98px) {
+    .chart-grid {
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    }
+    
+    .dashboard-content {
+        padding: 0.5rem;
+    }
+  }
+
+  @media (max-width: 767.98px) {
+      .dashboard-greeting {
+          font-size: 1.5rem;
+          margin: 1rem 0 1.5rem;
+          padding: 0 0.5rem;
+      }
+      
+      .summary-card {
+          height: 140px;
+          padding: 1.25rem 0.75rem;
+      }
+      
+      .summary-card h3 {
+          font-size: 1.75rem;
+      }
+      
+      .summary-card p {
+          font-size: 1rem;
+      }
+      
+      .chart-grid {
+          grid-template-columns: 1fr;
+          gap: 1rem;
+      }
+      
+      .chart-card {
+          height: 320px;
+          padding: 1.25rem;
+      }
+      
+      .user-card img {
+          width: 100px;
+          height: 100px;
+      }
+      
+      .dashboard-content {
+          padding: 0.25rem;
+      }
+      
+      .user-card {
+          padding: 0.75rem;
+          margin-bottom: 1.5rem;
+      }
+      
+      .table td, .table th {
+          padding: 0.75rem 0.5rem;
+      }
+  }
+
+  @media (max-width: 576px) {
+      .chart-card {
+          padding: 1rem;
+          height: 300px;
+      }
+      
+      .chart-card-header {
+          flex-direction: row;
+          text-align: left;
+          gap: 0.5rem;
+          margin-bottom: 1rem;
+      }
+      
+      .chart-card-header i {
+          margin-right: 0.5rem;
+          font-size: 1.25rem;
+      }
+      
+      .chart-card-header h4 {
+          font-size: 1.1rem;
+      }
+      
+      .summary-cards-row {
+          margin-bottom: 1.5rem;
+      }
+      
+      .summary-card {
+          height: 130px;
+          padding: 1rem 0.5rem;
+          margin-bottom: 1rem;
+      }
+      
+      .summary-card h3 {
+          font-size: 1.5rem;
+      }
+      
+      .summary-card p {
+          font-size: 0.9rem;
+      }
+      
+      /* Table adjustments for mobile */
+      .table-responsive {
+          margin-top: 1rem;
+      }
+      
+      .table td, .table th {
+          padding: 0.5rem;
+          font-size: 0.85rem;
+      }
+      
+      .dashboard-greeting {
+          font-size: 1.25rem;
+          margin: 0.75rem 0 1.25rem;
+      }
+      
+      .user-card .row {
+          flex-direction: column;
+          text-align: center;
+      }
+      
+      .user-card .col {
+          padding: 0.5rem 0;
+      }
+      
+      .user-card .row.row-cols-2 > div {
+          width: 100%;
+          text-align: center;
+      }
+  }
 </style>
 {% endblock %}
 
 {% block content %}
+<div class="dashboard-content mt-5">
 
 <!-- Greeting Message -->
-<div class="dashboard-greeting">
-    {{ greeting_message|safe }}
+<div class="dashboard-greeting mb-3 mt-5">
+    <span class="fw-semibold fs-5 text-primary">
+        {{ greeting_message|safe }}
+    </span>
 </div>
 
 <!-- User Details Card -->
-<div class="card user-card">
-    <div class="row g-0 align-items-center">
-        <div class="col-auto p-3">
-            {% if user.profile_image %}
-                <img src="{{ user.profile_image.url }}" class="rounded-circle" alt="Profile" width="100" height="100">
-            {% else %}
-                <img src="{% static 'images/default-profile.png' %}" class="rounded-circle" alt="Profile" width="100" height="100">
-            {% endif %}
+<div class="card shadow rounded-4 p-3 mb-4 user-card">
+  <div class="row g-3 align-items-center">
+    <!-- Profile Image -->
+    <div class="col-auto">
+      {% if user.profile_image %}
+        <img src="{{ user.profile_image.url }}" alt="Profile"
+             class="rounded-circle border border-3"
+             style="width: 130px; height: 130px; object-fit: cover;">
+      {% else %}
+        <img src="{% static 'images/default-profile.jpg' %}" alt="Default Profile"
+             class="rounded-circle border border-3"
+             style="width: 130px; height: 130px; object-fit: cover;">
+      {% endif %}
+    </div>
+
+    <!-- Profile Details -->
+    <div class="col">
+      <h4 class="mb-3">{{ user.full_name|default:"N/A" }}</h4>
+      <div class="row row-cols-2 gx-4 gy-2">
+        <div><strong>Email:</strong> {{ user.email }}</div>
+        <div><strong>Phone:</strong> {{ user.phone_number|default:"N/A" }}</div>
+        <div><strong>DOB:</strong> {{ user.date_of_birth|date:"Y-m-d"|default:"N/A" }}</div>
+        <div><strong>Address:</strong> {{ user.address|default:"N/A" }}</div>
+        <div class="col-12"><strong>Bio:</strong> {{ user.bio|default:"N/A" }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Summary Cards Wrapper -->
+<div class="card shadow rounded-4 p-3 mb-4" style="max-width: 100%; margin: auto;">
+    <div class="row summary-cards-row text-center g-3">
+        <!-- Total Trips -->
+        <div class="col-6 col-md-3">
+            <div class="summary-card" style="background: linear-gradient(135deg, #2E7D32, #4CAF50);">
+                <h3 style="color:#FFD700;">{{ total_trips|intcomma }}</h3>
+                <p><i class="bi bi-journey me-1"></i> Total Trips Completed</p>
+            </div>
         </div>
-        <div class="col p-3">
-            <div class="row mb-1"><div class="col-4 fw-bold">Full Name:</div><div class="col-8">{{ user.full_name|default:"N/A" }}</div></div>
-            <div class="row mb-1"><div class="col-4 fw-bold">Email:</div><div class="col-8">{{ user.email }}</div></div>
-            <div class="row mb-1"><div class="col-4 fw-bold">DOB:</div><div class="col-8">{{ user.date_of_birth|date:"Y-m-d"|default:"N/A" }}</div></div>
-            <div class="row mb-1"><div class="col-4 fw-bold">Phone:</div><div class="col-8">{{ user.phone_number|default:"N/A" }}</div></div>
-            <div class="row mb-1"><div class="col-4 fw-bold">Address:</div><div class="col-8">{{ user.address|default:"N/A" }}</div></div>
-            <div class="row mb-0"><div class="col-4 fw-bold">Bio:</div><div class="col-8">{{ user.bio|default:"N/A" }}</div></div>
+
+        <!-- Total Distance -->
+        <div class="col-6 col-md-3">
+            <div class="summary-card" style="background: linear-gradient(135deg, #FFC107, #FFEB3B);">
+                <h3 style="color:#2E7D32;">{{ total_distance|floatformat:1|intcomma }} km</h3>
+                <p><i class="bi bi-signpost-split me-1"></i> Total Distance</p>
+            </div>
+        </div>
+
+        <!-- Alerts Triggered -->
+        <div class="col-6 col-md-3">
+            <div class="summary-card" style="background: linear-gradient(135deg, #D32F2F, #F44336);">
+                <h3 style="color:#FFD700;">{{ total_alerts|intcomma }}</h3>
+                <p><i class="bi bi-exclamation-triangle me-1"></i> Alerts</p>
+            </div>
+        </div>
+
+        <!-- Max Speed -->
+        <div class="col-6 col-md-3">
+            <div class="summary-card" style="background: linear-gradient(135deg, #1976D2, #2196F3);">
+                <h3 style="color:#FFFFFF;">{{ max_speed|floatformat:0|intcomma }} km/h</h3>
+                <p><i class="bi bi-speedometer2 me-1"></i> Max Speed</p>
+            </div>
         </div>
     </div>
 </div>
 
-<!-- Summary Cards -->
-<div class="container">
-    <div class="row text-center">
-        <div class="col-md-3">
-            <div class="summary-card" style="background-color: var(--primary-color);">
-                <h3>{{ total_trips|default:0 }}</h3>
-                <p>Total Trips</p>
-            </div>
+<!-- Charts Grid Section -->
+<div class="chart-grid mb-4">
+    <!-- Alerts Chart Card -->
+    <div class="chart-card">
+        <div class="chart-card-header">
+            <i class="bi bi-bar-chart"></i>
+            <h4>Alerts Overview</h4>
         </div>
-        <div class="col-md-3">
-            <div class="summary-card" style="background-color: var(--secondary-color); color:#212121;">
-                <h3>{{ total_distance|default:0 }} km</h3>
-                <p>Total Distance</p>
-            </div>
+        <div class="chart-container">
+            <canvas id="alertsChart"></canvas>
         </div>
-        <div class="col-md-3">
-            <div class="summary-card" style="background-color: var(--alert-color);">
-                <h3>{{ total_alerts|default:0 }}</h3>
-                <p>Alerts Triggered</p>
-            </div>
+    </div>
+
+    <!-- Speed Distribution Card -->
+    <div class="chart-card">
+        <div class="chart-card-header">
+            <i class="bi bi-speedometer2"></i>
+            <h4>Speed Distribution</h4>
         </div>
-        <div class="col-md-3">
-            <div class="summary-card" style="background-color: #1976D2;">
-                <h3>{{ max_speed|default:0 }} km/h</h3>
-                <p>Max Speed</p>
-            </div>
+        <div class="chart-container">
+            <canvas id="speedChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Distance Trends Card -->
+    <div class="chart-card">
+        <div class="chart-card-header">
+            <i class="bi bi-signpost-split"></i>
+            <h4>Distance Trends</h4>
+        </div>
+        <div class="chart-container">
+            <canvas id="distanceChart"></canvas>
+        </div>
+    </div>
+
+    <!-- Trip Frequency Card -->
+    <div class="chart-card">
+        <div class="chart-card-header">
+            <i class="bi bi-calendar-week"></i>
+            <h4>Trip Frequency</h4>
+        </div>
+        <div class="chart-container">
+            <canvas id="frequencyChart"></canvas>
         </div>
     </div>
 </div>
 
 <!-- Recent Trips Table -->
-<div class="container table-responsive">
-    <h4 class="mt-4">Recent Trips</h4>
-    <table class="table table-striped table-hover">
-        <thead class="table-dark">
-            <tr>
-                <th>Trip Name</th>
-                <th>Date</th>
-                <th>Duration</th>
-                <th>Distance (km)</th>
-                <th>Max Speed</th>
-                <th>Alerts</th>
-                <th>Action</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for trip in recent_trips %}
-            <tr>
-                <td>{{ trip.name }}</td>
-                <td>{{ trip.date|date:"Y-m-d" }}</td>
-                <td>{{ trip.duration }}</td>
-                <td>{{ trip.distance }}</td>
-                <td>{{ trip.max_speed }}</td>
-                <td>{{ trip.alerts }}</td>
-                <td>
-                    <a href="{% url 'trip_detail' trip.id %}" class="btn btn-sm btn-primary"><i class="bi bi-eye-fill"></i> View</a>
-                </td>
-            </tr>
-            {% empty %}
-            <tr><td colspan="7" class="text-center">No trips yet</td></tr>
-            {% endfor %}
-        </tbody>
-    </table>
+<div class="card shadow rounded-4 p-3 mb-4" style="max-width: 100%; margin: auto;">
+    <h4 class="mb-3"><i class="bi bi-clock-history me-2"></i>Recent Trips</h4>
+    
+    {% if recent_trips %}
+    <div class="table-responsive">
+        <table class="table table-hover">
+            <thead>
+                <tr>
+                    <th>Trip Date</th>
+                    <th>Duration</th>
+                    <th>Distance</th>
+                    <th>Max Speed</th>
+                    <th>Alerts</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for trip in recent_trips %}
+                <tr>
+                    <td>{{ trip.start_time|date:"M d, Y" }}</td>
+                    <td>
+                        {% if trip.end_time %}
+                            {{ trip.end_time|timeuntil:trip.start_time }}
+                        {% else %}
+                            In Progress
+                        {% endif %}
+                    </td>
+                    <td>{{ trip.total_distance|floatformat:1 }} km</td>
+                    <td>{{ trip.max_speed|floatformat:0 }} km/h</td>
+                    <td>
+                        <span class="badge {% if trip.total_alerts > 0 %}bg-danger{% else %}bg-success{% endif %}">
+                            {{ trip.total_alerts }}
+                        </span>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+    {% else %}
+    <div class="text-center py-4">
+        <i class="bi bi-info-circle fs-1 text-muted"></i>
+        <p class="text-muted mt-2">No completed trips yet. Start driving to see your statistics here!</p>
+    </div>
+    {% endif %}
 </div>
 
-<!-- Alerts Stats Chart Placeholder -->
-<div class="container mt-4">
-    <h4>Alerts Overview</h4>
-    <canvas id="alertsChart" style="width:100%; max-width:700px;"></canvas>
 </div>
-
 {% endblock %}
 
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
 <script>
-const ctx = document.getElementById('alertsChart').getContext('2d');
-const alertsChart = new Chart(ctx, {
-    type: 'bar',
-    data: {
-        labels: {{ alerts_over_time.labels|safe }},
-        datasets: [{
-            label: 'Alerts',
-            data: {{ alerts_over_time.data|safe }},
-            backgroundColor: '{{ alert_color|default:"#D32F2F" }}'
-        }]
-    },
-    options: {
-        responsive: true,
-        scales: {
-            y: { beginAtZero: true }
-        }
-    }
+document.addEventListener('DOMContentLoaded', function() {
+    // Initialize all charts with proper sizing
+    initializeCharts();
+    
+    // Handle window resize to maintain chart proportions
+    let resizeTimer;
+    window.addEventListener('resize', function() {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(initializeCharts, 250);
+    });
 });
+
+// Function to create a "No Data Available" chart
+function createNoDataChart(canvasId, chartType, title) {
+    const ctx = document.getElementById(canvasId).getContext('2d');
+    const chart = new Chart(ctx, {
+        type: chartType,
+        data: {
+            labels: ['No Data Available'],
+            datasets: [{
+                data: [1],
+                backgroundColor: ['rgba(200, 200, 200, 0.2)'],
+                borderColor: ['rgba(200, 200, 200, 0.5)'],
+                borderWidth: 1
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    enabled: false
+                },
+                title: {
+                    display: true,
+                    text: title,
+                    color: '#6c757d',
+                    font: {
+                        size: 16,
+                        weight: '600'
+                    }
+                }
+            },
+            animation: {
+                duration: 0 // Disable animation for no data charts
+            }
+        }
+    });
+    return chart;
+}
+
+// Function to check if data array is empty or contains only zeros
+function hasNoData(dataArray) {
+    return dataArray.length === 0 || dataArray.every(value => value === 0);
+}
+
+function initializeCharts() {
+    // Parse the JSON data passed from Django
+    const speedDistributionData = JSON.parse('{{ speed_distribution_data|safe }}');
+    const distanceTrendsData = JSON.parse('{{ distance_trends_data|safe }}');
+    const tripFrequencyData = JSON.parse('{{ trip_frequency_data|safe }}');
+    const alertsOverTimeData = {{ alerts_over_time.data|safe }};
+    const alertsOverTimeLabels = {{ alerts_over_time.labels|safe }};
+
+    // Alerts Chart
+    if (hasNoData(alertsOverTimeData)) {
+        createNoDataChart('alertsChart', 'bar', 'Alerts Overview');
+    } else {
+        const alertsCtx = document.getElementById('alertsChart').getContext('2d');
+        const alertsChart = new Chart(alertsCtx, {
+            type: 'bar',
+            data: {
+                labels: alertsOverTimeLabels,
+                datasets: [{
+                    label: 'Alerts Triggered',
+                    data: alertsOverTimeData,
+                    backgroundColor: 'rgba(211, 47, 47, 0.7)',
+                    borderColor: 'rgba(211, 47, 47, 1)',
+                    borderWidth: 2,
+                    borderRadius: 4,
+                    borderSkipped: false,
+                }]
+            },
+            options: getChartOptions('Number of Alerts', 'Date')
+        });
+    }
+
+    // Speed Distribution Chart
+    if (hasNoData(speedDistributionData.data)) {
+        createNoDataChart('speedChart', 'doughnut', 'Speed Distribution');
+    } else {
+        const speedCtx = document.getElementById('speedChart').getContext('2d');
+        const speedChart = new Chart(speedCtx, {
+            type: 'doughnut',
+            data: {
+                labels: speedDistributionData.labels,
+                datasets: [{
+                    data: speedDistributionData.data,
+                    backgroundColor: [
+                        'rgba(76, 175, 80, 0.8)',
+                        'rgba(255, 193, 7, 0.8)',
+                        'rgba(255, 152, 0, 0.8)',
+                        'rgba(244, 67, 54, 0.8)'
+                    ],
+                    borderColor: [
+                        'rgba(76, 175, 80, 1)',
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(255, 152, 0, 1)',
+                        'rgba(244, 67, 54, 1)'
+                    ],
+                    borderWidth: 2,
+                    hoverOffset: 12
+                }]
+            },
+            options: getDoughnutOptions('Speed Distribution')
+        });
+    }
+
+    // Distance Trends Chart
+    if (hasNoData(distanceTrendsData.data)) {
+        createNoDataChart('distanceChart', 'line', 'Distance Trends');
+    } else {
+        const distanceCtx = document.getElementById('distanceChart').getContext('2d');
+        const distanceChart = new Chart(distanceCtx, {
+            type: 'line',
+            data: {
+                labels: distanceTrendsData.labels,
+                datasets: [{
+                    label: 'Distance (km)',
+                    data: distanceTrendsData.data,
+                    backgroundColor: 'rgba(33, 150, 243, 0.2)',
+                    borderColor: 'rgba(33, 150, 243, 1)',
+                    borderWidth: 3,
+                    tension: 0.3,
+                    fill: true,
+                    pointBackgroundColor: 'rgba(33, 150, 243, 1)',
+                    pointBorderColor: '#fff',
+                    pointBorderWidth: 2,
+                    pointRadius: 5,
+                    pointHoverRadius: 7
+                }]
+            },
+            options: getChartOptions('Distance (km)', 'Day')
+        });
+    }
+
+    // Trip Frequency Chart
+    if (hasNoData(tripFrequencyData.data)) {
+        createNoDataChart('frequencyChart', 'polarArea', 'Trip Frequency');
+    } else {
+        const frequencyCtx = document.getElementById('frequencyChart').getContext('2d');
+        const frequencyChart = new Chart(frequencyCtx, {
+            type: 'polarArea',
+            data: {
+                labels: tripFrequencyData.labels,
+                datasets: [{
+                    data: tripFrequencyData.data,
+                    backgroundColor: [
+                        'rgba(255, 193, 7, 0.7)',
+                        'rgba(76, 175, 80, 0.7)',
+                        'rgba(33, 150, 243, 0.7)',
+                        'rgba(156, 39, 176, 0.7)'
+                    ],
+                    borderColor: [
+                        'rgba(255, 193, 7, 1)',
+                        'rgba(76, 175, 80, 1)',
+                        'rgba(33, 150, 243, 1)',
+                        'rgba(156, 39, 176, 1)'
+                    ],
+                    borderWidth: 2
+                }]
+            },
+            options: getPolarOptions('Trips by Time')
+        });
+    }
+}
+
+// Chart configuration functions
+function getChartOptions(yLabel, xLabel) {
+    return {
+        responsive: true,
+        maintainAspectRatio: false,
+        layout: {
+            padding: {
+                top: 10,
+                right: 15,
+                bottom: 10,
+                left: 15
+            }
+        },
+        scales: {
+            y: {
+                beginAtZero: true,
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                },
+                title: {
+                    display: true,
+                    text: yLabel,
+                    color: '#6c757d',
+                    font: {
+                        weight: '600'
+                    }
+                }
+            },
+            x: {
+                grid: {
+                    color: 'rgba(0, 0, 0, 0.05)'
+                },
+                title: {
+                    display: true,
+                    text: xLabel,
+                    color: '#6c757d',
+                    font: {
+                        weight: '600'
+                    }
+                }
+            }
+        },
+        plugins: {
+            legend: {
+                display: true,
+                position: 'top',
+                labels: {
+                    color: '#2c3e50',
+                    font: {
+                        weight: '600'
+                    }
+                }
+            },
+            tooltip: {
+                backgroundColor: 'rgba(0, 0, 0, 0.8)',
+                titleColor: '#fff',
+                bodyColor: '#fff',
+                borderColor: 'rgba(255, 255, 255, 0.2)',
+                borderWidth: 1,
+                cornerRadius: 6,
+                displayColors: true
+            }
+        },
+        animation: {
+            duration: 1000,
+            easing: 'easeOutQuart'
+        }
+    };
+}
+
+function getDoughnutOptions(title) {
+    const options = getChartOptions('', '');
+    options.plugins.title = {
+        display: true,
+        text: title,
+        color: '#2c3e50',
+        font: {
+            size: 16,
+            weight: '600'
+        }
+    };
+    options.cutout = '60%';
+    return options;
+}
+
+function getPolarOptions(title) {
+    const options = getChartOptions('', '');
+    options.plugins.title = {
+        display: true,
+        text: title,
+        color: '#2c3e50',
+        font: {
+            size: 16,
+            weight: '600'
+        }
+    };
+    options.scales = {};
+    return options;
+}
 </script>
 {% endblock %}

@@ -12,9 +12,71 @@
   <!-- Bootstrap & Icons -->
   <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
   <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="shortcut icon" href="{% static 'images/fav.png' %}" type="image/x-icon">
+
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
 
   <!-- Custom CSS -->
   <link rel="stylesheet" href="{% static 'css/styles.css' %}">
+
+  <style>
+    /* Sidebar mobile slide toggle */
+    .sidebar {
+      transition: transform 0.3s ease-in-out;
+      /* On mobile hide by default */
+      transform: translateX(0);
+      position: relative;
+      z-index: 1050;
+    }
+
+    /* On mobile, hide sidebar initially */
+    @media (max-width: 991.98px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+      }
+
+      .sidebar.mobile-visible {
+        transform: translateX(0);
+        background-color: #f8f9fa; /* same as bg-light */
+      }
+    }
+
+    @media (max-width: 991.98px) {
+  .sidebar {
+    max-width: 80vw;
+    min-width: unset;
+    width: 80vw;
+  }
+}
+
+@media (max-width: 767.98px) {
+  .main-content {
+    padding-left: 1rem !important;
+    margin-top: 1rem !important;
+  }
+}
+
+@media (max-width: 575.98px) {
+  body {
+    font-size: 0.9rem;
+  }
+  .sidebar-nav .nav-link {
+    font-size: 0.9rem;
+  }
+  #profileImageModal img {
+    width: 30vw;
+    max-width: 120px;
+    height: auto;
+  }
+}
+
+  </style>
 
   {% block extra_head %}{% endblock %}
 </head>
@@ -25,35 +87,36 @@
   class="mobile-toggler d-lg-none btn btn-outline-primary rounded-circle shadow-sm"
   id="mobileMenuToggler" 
   aria-label="Open Sidebar"
-  style="position: absolute; top: 1rem; left: 1rem; z-index: 1050;">
+  style="position: fixed; top: 1rem; left: 1rem; z-index: 1060;">
   <i class="bi bi-list fs-4"></i>
 </button>
 
 <div class="wrapper d-flex">
   <!-- Sidebar -->
-  <aside class="sidebar ps-3 bg-light" id="sidebar" style="min-width:250px; max-width:250px; min-height:100vh;">
+<aside class="sidebar ps-3 bg-light" id="sidebar" style="min-width:250px; max-width:250px; min-height:100vh;">
     <div class="sidebar-header p-3 d-flex align-items-center justify-content-between border-bottom">
-      <a href="{% url 'dashboard' %}" class="d-flex align-items-center text-decoration-none">
-        <img src="{% static 'images/logo.png' %}" alt="DriveSense" width="32" height="32" class="rounded">
-        <span class="ms-2 fw-bold" style="color: var(--primary-color);">DriveSense</span>
-      </a>
-      <button class="sidebar-close d-lg-none btn btn-sm text-muted" id="sidebarCloseBtn" aria-label="Close Sidebar">
-        <i class="bi bi-x fs-5"></i>
-      </button>
+        <a href="{% url 'dashboard' %}" class="d-flex align-items-center text-decoration-none">
+            <img src="{% static 'images/fav.png' %}" alt="DriveSense" width="32" height="32" class="rounded">
+            <span class="ms-2 fw-bold" style="color: var(--primary-color);">DriveSense</span>
+        </a>
+        <button class="sidebar-close d-lg-none btn btn-sm text-muted" id="sidebarCloseBtn" aria-label="Close Sidebar">
+            <i class="bi bi-x fs-5"></i>
+        </button>
     </div>
 
     <nav class="sidebar-nav d-flex flex-column h-100">
-      <ul class="nav flex-column px-3 py-3">
-        <li class="nav-item"><a href="{% url 'dashboard' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
-        <li class="nav-item"><a href="{% url 'live_drive' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-geo-alt-fill me-2"></i> Live Drive</a></li>
-        <li class="nav-item"><a href="{% url 'trips' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-list-ul me-2"></i> Trips</a></li>
-        <li class="nav-item"><a href="{% url 'alerts' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-exclamation-triangle-fill me-2"></i> Alerts</a></li>
-        <li class="nav-item"><a href="{% url 'statistics' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-graph-up me-2"></i> Statistics</a></li>
-        <li class="nav-item"><a href="{% url 'settings' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-gear-fill me-2"></i> Settings</a></li>
-        <li class="nav-item mt-4"><a href="{% url 'logout' %}" class="nav-link py-2 px-2 rounded text-danger"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
-      </ul>
+        <ul class="nav flex-column px-3 py-3">
+            <li class="nav-item"><a href="{% url 'dashboard' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+            <li class="nav-item"><a href="{% url 'live_drive' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-geo-alt-fill me-2"></i> Live Drive</a></li>
+            <li class="nav-item"><a href="{% url 'drive_simulation' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-controller me-2"></i> Drive Simulation</a></li>
+            <li class="nav-item"><a href="{% url 'trips' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-list-ul me-2"></i> Trips</a></li>
+            <li class="nav-item"><a href="{% url 'alerts_log' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-exclamation-triangle-fill me-2"></i> Alerts</a></li>
+            <li class="nav-item"><a href="{% url 'statistics' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-graph-up me-2"></i> Statistics</a></li>
+            <li class="nav-item"><a href="{% url 'settings' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-gear-fill me-2"></i> Update Profile</a></li>
+            <li class="nav-item mt-4"><a href="{% url 'logout' %}" class="nav-link py-2 px-2 rounded text-danger"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
+        </ul>
     </nav>
-  </aside>
+</aside>
 
   <!-- Main Content Area -->
   <div class="main-content ps-3 mt-3 flex-grow-1" id="mainContent">
@@ -103,12 +166,20 @@
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-  // Sidebar toggling
+  // Sidebar toggling on mobile
   const toggler = document.getElementById('mobileMenuToggler');
   const sidebar = document.getElementById('sidebar');
   const closeBtn = document.getElementById('sidebarCloseBtn');
-  toggler.addEventListener('click', () => { sidebar.classList.add('mobile-visible'); toggler.classList.add('d-none'); });
-  closeBtn.addEventListener('click', () => { sidebar.classList.remove('mobile-visible'); toggler.classList.remove('d-none'); });
+
+  toggler.addEventListener('click', () => {
+    sidebar.classList.add('mobile-visible');
+    toggler.classList.add('d-none');
+  });
+
+  closeBtn.addEventListener('click', () => {
+    sidebar.classList.remove('mobile-visible');
+    toggler.classList.remove('d-none');
+  });
 
   // Auto-preview uploaded profile image
   const input = document.getElementById('modalProfileImageInput');
@@ -129,3 +200,4 @@ document.addEventListener("DOMContentLoaded", function() {
 {% block extra_js %}{% endblock %}
 </body>
 </html>
+  

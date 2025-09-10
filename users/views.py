@@ -1,28 +1,43 @@
-from rest_framework.decorators import api_view
-from rest_framework.response import Response
-from rest_framework import status
-from django.contrib.auth import login, logout
-from .serializers import RegisterSerializer, LoginSerializer
+from django.shortcuts import render, redirect
+from django.contrib.auth import login, authenticate, logout
+from django.contrib import messages
+from .forms import CustomUserCreationForm, CustomAuthenticationForm, EditProfileForm
+from django.http import JsonResponse  
 
-@api_view(["POST"])
+
 def register(request):
-    serializer = RegisterSerializer(data=request.data)
-    serializer.is_valid(raise_exception=True)
-    user = serializer.save()
-    login(request, user)
-    return Response({"detail": "Registration successful", "user_id": user.id}, status=status.HTTP_201_CREATED)
+    if request.method == "POST":
+        form = CustomUserCreationForm(request.POST)
+        if form.is_valid():
+            form.save()
+            messages.success(request, "Registration successful. Please log in.")
+            return redirect("login")  # Redirect to login after registration
+        else:
+            messages.error(request, "Registration failed. Please correct the errors below.")
+    else:
+        form = CustomUserCreationForm()
+    return render(request, "auth/register.html", {"form": form})
 
-
-@api_view(["POST"])
 def login_view(request):
-    serializer = LoginSerializer(data=request.data)
-    serializer.is_valid(raise_exception=True)
-    user = serializer.validated_data["user"]
-    login(request, user)
-    return Response({"detail": "Login successful", "user_id": user.id}, status=status.HTTP_200_OK)
+    if request.method == "POST":
+        form = CustomAuthenticationForm(request, data=request.POST)
+        if form.is_valid():
+            user = form.get_user()  # safer than re-authenticating manually
+            login(request, user)
+            
+            if user.is_superuser:
+                messages.success(request, f"Welcome Admin, {user.email}!")
+                return redirect("/admin/")
+            else:
+                messages.success(request, f"Welcome, {user.email}!")
+                return redirect("dashboard")
+        else:
+            messages.error(request, "Login failed. Please check your username and password.")
+    else:
+        form = CustomAuthenticationForm()
+    return render(request, "auth/login.html", {"form": form})
 
-
-@api_view(["POST"])
 def logout_view(request):
     logout(request)
-    return Response({"detail": "Logged out successfully"}, status=status.HTTP_200_OK)
+    messages.info(request, "You have been logged out.")
+    return redirect("login")  # Redirect to login page after logout

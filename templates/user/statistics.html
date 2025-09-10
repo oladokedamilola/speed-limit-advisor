@@ -1,9 +1,6 @@
 {% extends 'base_user.html' %}
+{% load static %}
 {% block title %}Statistics - DriveSense{% endblock %}
-
-{% block extra_js %}
-<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
@@ -11,23 +8,28 @@
     <canvas id="speedChart" style="max-width: 900px;"></canvas>
 </div>
 
-{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
 <script>
 const ctx = document.getElementById('speedChart').getContext('2d');
 const chartData = {
-    labels: {{ speed_vs_limit|map(attribute='timestamp')|list|safe }},
+    labels: {{ speed_labels|safe }},
     datasets: [
         {
             label: 'Speed',
-            data: {{ speed_vs_limit|map(attribute='speed')|list|safe }},
+            data: {{ speed_data|safe }},
             borderColor: '#2E7D32',
-            fill: false,
+            backgroundColor: 'rgba(46, 125, 50, 0.2)',
+            fill: true,
+            tension: 0.3
         },
         {
             label: 'Speed Limit',
-            data: {{ speed_vs_limit|map(attribute='limit')|list|safe }},
-            borderColor: '#FFEB3B',
-            fill: false,
+            data: {{ limit_data|safe }},
+            borderColor: '#FFB300',
+            backgroundColor: 'rgba(255, 179, 0, 0.2)',
+            fill: true,
+            tension: 0.3
         }
     ]
 };
@@ -37,6 +39,10 @@ new Chart(ctx, {
     data: chartData,
     options: {
         responsive: true,
+        plugins: {
+            legend: { position: 'top' },
+            title: { display: true, text: 'Speed vs Speed Limit Over Time' }
+        },
         scales: {
             y: { beginAtZero: true }
         }

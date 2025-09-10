@@ -1,17 +1,22 @@
 from django.contrib import admin
 from django.urls import path, include
 from .views import *
-
-
+from django.conf import settings
+from django.conf.urls.static import static
+from speed_limits import views
 urlpatterns = [
     path("admin/", admin.site.urls),
-    path("api/", include("location.urls")),
+    path("location/", include("location.urls")),
     path("api/", include("speed_limits.urls")),
     path("api/", include("alerts.urls")),
+
+    path("api/get-speed-limit/", views.get_speed_limit, name="get_speed_limit"),
 
     path("", home, name="home"),
     path("about", about, name="about"),
     path("contact", contact, name="contact"),
+    path("terms", terms, name="terms"),
+    path("privacy", privacy, name="privacy"),
     path("u/", include("users.urls")),
 
      # Dashboard / Overview
@@ -19,7 +24,7 @@ urlpatterns = [
 
     # Live Drive / Real-Time Alerts
     path('live-drive/', live_drive_view, name='live_drive'),
-
+    path('drive-simulation/', drive_simulation, name='drive_simulation'),
     # My Trips / Trip History
     path('trips/', trips_view, name='trips'),
 
@@ -39,3 +44,7 @@ urlpatterns = [
     path('edit-profile/', edit_profile, name='edit_profile'),
 
 ]
+
+if settings.DEBUG:
+    urlpatterns += static(settings.MEDIA_URL, document_root=settings.MEDIA_ROOT)
+    urlpatterns += static(settings.STATIC_URL, document_root=settings.STATIC_ROOT)

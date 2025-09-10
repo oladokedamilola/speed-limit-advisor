@@ -1,158 +1,1344 @@
-{% extends 'base_user.html' %}
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Live Drive 🛑 - DriveSense</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
-{% block title %}Live Drive - DriveSense{% endblock %}
+  <!-- Google Fonts -->
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@500;600;700&display=swap" rel="stylesheet">
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/styles.css' %}">
-<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-sA+8tW6G8bEL1E4/7KY5zBRY6+VgZZj5TX3p3iR4kIU=" crossorigin=""/>
-<style>
-.live-drive-container {
-    margin: 20px auto;
-    max-width: 900px;
-}
+  <!-- Bootstrap & Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="shortcut icon" href="{% static 'images/fav.png' %}" type="image/x-icon">
 
-/* Speed & Limit Panels */
-.speed-panel {
-    display: flex;
-    justify-content: space-around;
-    margin-bottom: 20px;
-}
-.speed-card {
-    width: 45%;
-    border-radius: 0.5rem;
-    padding: 20px;
-    text-align: center;
-    color: #fff;
-    font-weight: 600;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-.speed-card h2 {
-    font-size: 3rem;
-    margin-bottom: 5px;
-}
-.speed-card p {
-    font-size: 1.2rem;
-}
+  <style>
+    /* Root color variables for theming */
+    :root {
+      --primary-color: #2e7d32; /* Forest green */
+      --secondary-color: #fff9c4; /* Light yellow */
+      --text-color: #333; /* Dark text */
+      --alert-color: #d32f2f; /* Red for alerts */
+    }
+    
+    .direction-flash {
+      transition: transform 0.3s ease, color 0.3s ease;
+      transform: scale(1.4);
+    }
 
-/* Advisory Panel */
-.advisory-panel {
-    text-align: center;
-    font-size: 1.5rem;
-    padding: 15px;
-    border-radius: 0.5rem;
-    font-weight: 600;
-    margin-bottom: 20px;
-}
+    /* Sidebar mobile slide toggle */
+    .sidebar {
+      transition: transform 0.3s ease-in-out;
+      position: relative;
+      z-index: 1050;
+      background-color: #f8f9fa;
+      color: var(--text-color);
+    }
 
-/* Map */
-#live-map {
-    height: 500px;
-    border-radius: 0.5rem;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-}
-</style>
-{% endblock %}
+    /* Sidebar link styles */
+    .sidebar a {
+      color: var(--text-color);
+      text-decoration: none;
+      position: relative;
+      transition: color 0.3s ease;
+    }
 
-{% block content %}
+    .sidebar a::after {
+      content: "";
+      position: absolute;
+      width: 0;
+      height: 2px;
+      left: 0;
+      bottom: -4px;
+      background-color: var(--primary-color);
+      transition: width 0.3s ease;
+    }
 
-<div class="live-drive-container">
+    .sidebar a:hover {
+      color: var(--primary-color);
+    }
 
-    <!-- Speed / Limit Panels -->
-    <div class="speed-panel">
-        <div id="current-speed" class="speed-card" style="background-color: var(--primary-color);">
-            <h2>0 km/h</h2>
-            <p>Current Speed</p>
-        </div>
-        <div id="current-limit" class="speed-card" style="background-color: var(--secondary-color); color:#212121;">
-            <h2>-- km/h</h2>
-            <p>Speed Limit</p>
-        </div>
-    </div>
+    .sidebar a:hover::after {
+      width: 100%;
+    }
 
-    <!-- Advisory Alert Panel -->
-    <div id="advisory-alert" class="advisory-panel" style="background-color: #FAFAFA; color:#212121;">
-        Stay Safe! 🚗
-    </div>
+    /* Logout link hover override in sidebar */
+    .sidebar a.text-danger:hover {
+      color: var(--alert-color);
+    }
 
-    <!-- Map -->
-    <div id="live-map"></div>
+    .sidebar a.text-danger:hover::after {
+      background-color: var(--alert-color);
+      width: 100%;
+    }
+
+    /* active link styling */
+    .sidebar .nav-link.active {
+      background-color: var(--secondary-color);
+      color: var(--primary-color);
+      font-weight: 600;
+      border-radius: 0.375rem;
+    }
+
+    /* On mobile, hide sidebar initially */
+    @media (max-width: 991.98px) {
+      .sidebar {
+        position: fixed;
+        top: 0;
+        left: 0;
+        height: 100vh;
+        transform: translateX(-100%);
+        box-shadow: 2px 0 5px rgba(0,0,0,0.1);
+        z-index: 1040;
+      }
+
+      .sidebar.mobile-visible {
+        transform: translateX(0);
+        background-color: #f8f9fa;
+      }
+    }
+
+    @media (max-width: 991.98px) {
+      .sidebar {
+        max-width: 80vw;
+        min-width: unset;
+        width: 80vw;
+      }
+    }
+
+    /* Live Drive Specific Styles */
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+      min-height: 100vh;
+      color: #333;
+    }
+    
+    .container {
+      max-width: 1200px;
+      margin: 0 auto;
+      padding: 15px;
+    }
+    
+    header {
+      text-align: center;
+      margin-bottom: 20px;
+      padding: 15px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      position: relative;
+    }
+    
+    h1 {
+      color: #2c3e50;
+      font-weight: 700;
+      margin-bottom: 8px;
+      font-size: 1.6rem;
+    }
+    
+    .description {
+      color: #7f8c8d;
+      font-size: 0.95rem;
+    }
+    
+    /* Map Container */
+    .map-section {
+      margin-bottom: 20px;
+    }    
+    
+    .map-overlay {
+      position: absolute;
+      bottom: 12px;
+      left: 12px;
+      z-index: 2;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 6px 10px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      backdrop-filter: blur(4px);
+    }
+    
+    /* Status Indicators */
+    .status-container {
+      display: flex;
+      gap: 15px;
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+    
+    .status-card {
+      flex: 1;
+      min-width: 200px;
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      text-align: center;
+    }
+    
+    .status-card h2 {
+      font-size: 2rem;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+    
+    .status-card p {
+      font-size: 0.9rem;
+      color: #7f8c8d;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    
+    .speed-card {
+      border-top: 4px solid #3498db;
+    }
+    
+    .limit-card {
+      border-top: 4px solid #f39c12;
+    }
+    
+    /* Advisory Panel */
+    .advisory-panel {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      text-align: center;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      border-top: 4px solid #2ecc71;
+      transition: all 0.3s ease;
+    }
+    
+    .advisory-panel.alert {
+      border-top: 4px solid #e74c3c;
+    }
+    
+    .advisory-panel h3 {
+      margin-bottom: 12px;
+      font-weight: 600;
+      font-size: 1.1rem;
+    }
+    
+    /* Connection Status */
+    .connection-status {
+      position: fixed;
+      bottom: 15px;
+      right: 15px;
+      padding: 10px 16px;
+      border-radius: 50px;
+      font-size: 0.85rem;
+      z-index: 1000;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    
+    .connection-status.connected {
+      background-color: #2ecc71;
+      color: white;
+    }
+    
+    .connection-status.disconnected {
+      background-color: #e74c3c;
+      color: white;
+    }
+    
+    /* Control Panel */
+    .control-panel {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      margin-bottom: 20px;
+    }
+    
+    .control-panel h3 {
+      margin-bottom: 15px;
+      text-align: center;
+      color: #2c3e50;
+      font-size: 1.1rem;
+    }
+    
+    .btn-group {
+      display: flex;
+      gap: 12px;
+      justify-content: center;
+      flex-wrap: wrap;
+    }
+    
+    .btn {
+      padding: 10px 16px;
+      border-radius: 50px;
+      border: none;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.85rem;
+    }
+    
+    .btn-primary {
+      background: #3498db;
+      color: white;
+    }
+    
+    .btn-primary:hover {
+      background: #2980b9;
+    }
+    
+    .btn-outline {
+      background: transparent;
+      border: 2px solid #3498db;
+      color: #3498db;
+    }
+    
+    .btn-outline:hover {
+      background: #3498db;
+      color: white;
+    }
+
+    .btn-danger {
+      background: #e74c3c;
+      color: white;
+    }
+    
+    .btn-danger:hover {
+      background: #c0392b;
+    }
+    
+    /* Location Info Panel */
+    .location-info {
+      background: white;
+      border-radius: 12px;
+      padding: 15px;
+      margin-bottom: 20px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      border-top: 4px solid #9b59b6;
+    }
+    
+    .location-info h3 {
+      margin-bottom: 12px;
+      color: #2c3e50;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 1.1rem;
+    }
+    
+    .location-details {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+    
+    .location-detail {
+      flex: 1;
+      min-width: 180px;
+      padding: 8px;
+      background: #f8f9fa;
+      border-radius: 6px;
+    }
+    
+    .location-detail h4 {
+      font-size: 0.85rem;
+      color: #7f8c8d;
+      margin-bottom: 4px;
+    }
+    
+    .location-detail p {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #2c3e50;
+      margin: 0;
+    }
+    
+    /* Accuracy Warning Styles */
+    .accuracy-warning {
+      background: #fff3cd;
+      border: 1px solid #ffeaa7;
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    
+    .accuracy-warning i {
+      color: #f39c12;
+      font-size: 1.1rem;
+      margin-top: 2px;
+    }
+    
+    .accuracy-improving {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-top: 4px;
+      color: #7f8c8d;
+      font-size: 0.85rem;
+    }
+    
+    .hidden {
+      display: none !important;
+    }
+    
+    /* Map Border Indicator */
+    .map-border-indicator {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 3;
+      background: rgba(0, 0, 0, 0.7);
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    /* Mobile Toggle Button */
+    .mobile-toggler {
+      position: fixed;
+      top: 1rem;
+      left: 1rem;
+      z-index: 1060;
+      background: white;
+      border: 1px solid #dee2e6;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+      transition: all 0.3s ease;
+    }
+    
+    .mobile-toggler:hover {
+      background: #f8f9fa;
+      transform: scale(1.05);
+    }
+
+    /* Adjust main content for sidebar */
+    .wrapper {
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .main-content {
+      flex-grow: 1;
+      padding: 0.8rem;
+      transition: all 0.3s ease;
+    }
+
+    /* Map container */
+    .map-container {
+      background: white;
+      border-radius: 12px;
+      overflow: hidden;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+      aspect-ratio: 16 / 8; /* Reduced height */
+      position: relative;
+      border: 2px solid #3498db;
+      width: 100%;
+    }
+
+    #live-map {
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    /* Fullscreen Start Screen */
+    #start-screen {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      z-index: 2000;
+      text-align: center;
+      padding: 15px;
+    }
+    
+    #start-drive-btn {
+      background: #28a745;
+      color: #fff;
+      border: none;
+      padding: 0.6rem 1.2rem;
+      font-size: 1.1rem;
+      border-radius: 0.6rem;
+      transition: background 0.3s;
+      margin-top: 15px;
+    }
+    
+    #start-drive-btn:hover {
+      background: #218838;
+    }
+    
+    /* Map waiting overlay */
+    .map-waiting-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255,255,255,0.8);
+      z-index: 999;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      font-size: 1rem;
+      text-align: center;
+      padding: 15px;
+    }
+
+    /* Stop Drive Button */
+    .stop-drive-btn {
+      position: absolute;
+      top: 15px;
+      right: 15px;
+      z-index: 10;
+    }
+
+    /* Navigation Warning Modal */
+    .navigation-modal .modal-content {
+      border-radius: 12px;
+      border: none;
+      box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
+    }
+    
+    .navigation-modal .modal-header {
+      background-color: #f8d7da;
+      border-bottom: 1px solid #f5c6cb;
+      border-radius: 12px 12px 0 0;
+    }
+    
+    .navigation-modal .modal-title {
+      color: #721c24;
+      font-weight: 600;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 1200px) {
+      .container {
+        padding: 12px;
+      }
+      
+      header {
+        padding: 12px;
+      }
+      
+      h1 {
+        font-size: 1.5rem;
+      }
+      
+      .status-card h2 {
+        font-size: 1.8rem;
+      }
+    }
+
+    @media (max-width: 992px) {
+      .wrapper {
+        flex-direction: column;
+      }
+      
+      .sidebar {
+        width: 100%;
+        max-width: 100%;
+        min-height: auto;
+        position: fixed;
+        z-index: 1040;
+      }
+      
+      .main-content {
+        padding-left: 0.8rem;
+        padding-right: 0.8rem;
+        margin-top: 60px; /* Space for mobile header */
+      }
+      
+      .status-card {
+        min-width: calc(50% - 15px);
+      }
+      
+      .mobile-toggler {
+        top: 0.5rem;
+        left: 0.5rem;
+      }
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 10px;
+      }
+      
+      header {
+        margin-bottom: 15px;
+        padding: 12px;
+      }
+      
+      h1 {
+        font-size: 1.4rem;
+      }
+      
+      .description {
+        font-size: 0.9rem;
+      }
+      
+      .status-container {
+        gap: 12px;
+        margin-bottom: 15px;
+      }
+      
+      .status-card {
+        min-width: 100%;
+        padding: 12px;
+      }
+      
+      .status-card h2 {
+        font-size: 1.6rem;
+      }
+      
+      .location-info, .advisory-panel, .control-panel {
+        padding: 12px;
+        margin-bottom: 15px;
+      }
+      
+      .location-detail {
+        min-width: 100%;
+      }
+      
+      .btn-group {
+        flex-direction: column;
+        gap: 8px;
+      }
+      
+      .btn {
+        width: 100%;
+        justify-content: center;
+      }
+      
+      .map-container {
+        aspect-ratio: 4/3;
+      }
+
+      .stop-drive-btn {
+        top: 10px;
+        right: 10px;
+      }
+    }
+
+    @media (max-width: 576px) {
+      body {
+        font-size: 0.85rem;
+      }
+      
+      .main-content {
+        margin-top: 50px;
+        padding: 0.5rem;
+      }
+      
+      header {
+        padding: 10px;
+      }
+      
+      h1 {
+        font-size: 1.2rem;
+        margin-bottom: 6px;
+      }
+      
+      .status-card h2 {
+        font-size: 1.4rem;
+      }
+      
+      .status-card p, .location-detail p {
+        font-size: 0.85rem;
+      }
+      
+      .location-info h3, .advisory-panel h3, .control-panel h3 {
+        font-size: 1rem;
+      }
+      
+      .btn {
+        padding: 8px 14px;
+        font-size: 0.8rem;
+      }
+      
+      .mobile-toggler {
+        width: 36px;
+        height: 36px;
+      }
+      
+      .map-overlay {
+        font-size: 0.75rem;
+        padding: 5px 8px;
+        bottom: 8px;
+        left: 8px;
+      }
+      
+      .map-border-indicator {
+        font-size: 0.65rem;
+        padding: 3px 6px;
+      }
+
+      .stop-drive-btn {
+        padding: 6px 12px;
+        font-size: 0.8rem;
+      }
+    }
+
+    @media (max-width: 400px) {
+      h1 {
+        font-size: 1.1rem;
+      }
+      
+      .description {
+        font-size: 0.85rem;
+      }
+      
+      .status-card {
+        padding: 10px;
+      }
+      
+      .status-card h2 {
+        font-size: 1.3rem;
+      }
+      
+      .location-info, .advisory-panel, .control-panel {
+        padding: 10px;
+      }
+      
+      #start-drive-btn {
+        padding: 0.5rem 1rem;
+        font-size: 0.9rem;
+      }
+    }
+
+    /* Sidebar close button positioning */
+    .sidebar-close {
+      position: absolute;
+      top: 8px;
+      right: 8px;
+      z-index: 1060;
+    }
+
+    /* Flash messages responsive */
+    @media (max-width: 576px) {
+      .flash-message {
+        min-width: 250px !important;
+        font-size: 0.85rem;
+      }
+    }
+  </style>
+
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin=""/>
+</head>
+<body>
+<!-- ✅ Start Screen -->
+<div id="start-screen">
+  <img src="{% static 'images/fav.png' %}" width="80" class="mb-4" alt="DriveSense Logo">
+  <h1 class="mb-3 fw-bold">Ready to Start Your Drive?</h1>
+  <button id="start-drive-btn"><i class="bi bi-power"></i> Start Drive</button>
 </div>
 
-{% endblock %}
+<!-- Mobile Toggle Button -->
+<button 
+  class="mobile-toggler d-lg-none"
+  id="mobileMenuToggler" 
+  aria-label="Open Sidebar">
+  <i class="bi bi-list fs-5"></i>
+</button>
 
-{% block extra_js %}
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-o9N1jVwS1S1h8lGzv9u8Io+RiyQnB6JCljZ4HcB9D9Y=" crossorigin=""></script>
+<div class="wrapper d-flex hidden" id="app-wrapper">
+  <!-- Sidebar -->
+  <aside class="sidebar ps-3 bg-light" id="sidebar">
+    <div class="sidebar-header p-3 d-flex align-items-center justify-content-between border-bottom">
+      <a href="{% url 'dashboard' %}" class="d-flex align-items-center text-decoration-none">
+        <img src="{% static 'images/fav.png' %}" alt="DriveSense" width="32" height="32" class="rounded">
+        <span class="ms-2 fw-bold" style="color: var(--primary-color);">DriveSense</span>
+      </a>
+      <button class="sidebar-close d-lg-none btn btn-sm text-muted" id="sidebarCloseBtn" aria-label="Close Sidebar">
+        <i class="bi bi-x fs-5"></i>
+      </button>
+    </div>
+
+    <nav class="sidebar-nav d-flex flex-column h-100">
+      <ul class="nav flex-column px-3 py-3">
+        <li class="nav-item"><a href="{% url 'dashboard' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-speedometer2 me-2"></i> Dashboard</a></li>
+        <li class="nav-item"><a href="{% url 'live_drive' %}" class="nav-link py-2 px-2 rounded active"><i class="bi bi-geo-alt-fill me-2"></i> Live Drive</a></li>
+        <li class="nav-item"><a href="{% url 'trips' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-list-ul me-2"></i> Trips</a></li>
+        <li class="nav-item"><a href="{% url 'alerts_log' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-exclamation-triangle-fill me-2"></i> Alerts</a></li>
+        <li class="nav-item"><a href="{% url 'statistics' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-graph-up me-2"></i> Statistics</a></li>
+        <li class="nav-item"><a href="{% url 'settings' %}" class="nav-link py-2 px-2 rounded"><i class="bi bi-gear-fill me-2"></i> Settings</a></li>
+        <li class="nav-item mt-4"><a href="{% url 'logout' %}" class="nav-link py-2 px-2 rounded text-danger"><i class="bi bi-box-arrow-right me-2"></i> Logout</a></li>
+      </ul>
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="main-content" id="mainContent">
+
+    {% block flash %}
+    {% if messages %}
+      <div class="position-fixed top-0 start-50 translate-middle-x mt-3" style="z-index:1055; width:auto; max-width:90%;">
+        {% for message in messages %}
+        <div class="alert alert-{{ message.tags }} alert-dismissible fade show shadow flash-message" role="alert" style="min-width:300px;">
+          {{ message }}
+          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+        </div>
+        {% endfor %}
+      </div>
+    {% endif %}
+    {% endblock flash %}
+
+    <div class="container">
+      <header>
+          <h1>Live Drive 🛑 Dashboard</h1>
+          <p class="description">Real-time monitoring of your vehicle's speed and location</p>
+          <!-- Stop Drive Button -->
+          <button class="btn btn-danger stop-drive-btn" id="stop-drive-btn">
+            <i class="bi bi-stop-fill"></i> Stop Drive
+          </button>
+      </header>
+      
+      <div class="map-section">
+          <div class="map-container">
+              <div id="live-map"></div>
+              <div class="map-overlay">
+                  <i class="bi bi-geo-alt-fill"></i> 
+                  <span id="coordinates">Click "Start Drive"…</span>
+              </div>
+              <div class="map-border-indicator">
+                  <i class="bi bi-check-circle-fill"></i> Map properly contained
+              </div>
+          </div>
+      </div>
+      
+      <div class="status-container">
+          <div class="status-card speed-card">
+              <h2 id="current-speed">0 km/h</h2>
+              <p><i class="bi bi-speedometer2"></i> Current Speed</p>
+          </div>
+          <div class="status-card limit-card">
+              <h2 id="current-limit">-- km/h</h2>
+              <p><i class="bi bi-signpost-split"></i> Speed Limit</p>
+          </div>
+      </div>
+      
+     <!-- Location Information Panel -->
+    <div class="location-info">
+      <h3><i class="bi bi-geo-fill"></i> Current Location Details</h3>
+      <div id="accuracy-warning" class="accuracy-warning hidden">
+        <i class="bi bi-exclamation-triangle"></i>
+        <div>
+          <strong>Low Location Accuracy</strong>
+          <p class="mb-0">We're working to improve your location accuracy. This may take a moment.</p>
+          <div class="accuracy-improving">
+            <div class="spinner-border spinner-border-sm" role="status">
+              <span class="visually-hidden">Loading...</span>
+            </div>
+            <span>Improving accuracy...</span>
+          </div>
+        </div>
+      </div>
+      <div class="location-details">
+        <div class="location-detail">
+          <h4>Area Name</h4>
+          <p id="location-area">Detecting...</p>
+        </div>
+        <div class="location-detail">
+          <h4>Accuracy</h4>
+          <p id="location-accuracy">-- meters</p>
+        </div>
+      </div>
+    </div>
+
+    <div id="advisory-alert" class="advisory-panel">
+      <h3><i class="bi bi-info-circle"></i> Driving Status</h3>
+      <p>Waiting for location data...</p>
+    </div>
+    
+    <div class="control-panel">
+      <h3>Map Controls</h3>
+      <div class="btn-group">
+        <button class="btn btn-primary" id="center-map">
+          <i class="bi bi-geo-alt"></i> Center Map
+        </button>
+        <button class="btn btn-outline" id="toggle-satellite">
+          <i class="bi bi-globe"></i> Toggle Satellite
+        </button>
+        <button class="btn btn-outline" id="refresh-map">
+          <i class="bi bi-arrow-clockwise"></i> Refresh Map
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Navigation Warning Modal -->
+  <div class="modal fade navigation-modal" id="navigationWarningModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title"><i class="bi bi-exclamation-triangle-fill me-2"></i>Warning</h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body">
+          <p>If you leave this page, your current driving session will be automatically ended and all progress will be saved.</p>
+          <p class="mb-0">Are you sure you want to leave?</p>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Stay on Page</button>
+          <button type="button" class="btn btn-primary" id="confirmLeave">Leave Page</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
-document.addEventListener("DOMContentLoaded", () => {
-    // --- Map Setup ---
-    const map = L.map('live-map').setView([0, 0], 15);
-    L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+document.addEventListener("DOMContentLoaded", function() {
+    const DRIVER_ID = "{{ driver_session.driver_id }}";
+    const SESSION_ID = "{{ driver_session.id }}";
+    
+    // Sidebar toggle functionality
+    const toggler = document.getElementById('mobileMenuToggler');
+    const sidebar = document.getElementById('sidebar');
+    const closeBtn = document.getElementById('sidebarCloseBtn');
+    
+    toggler.addEventListener('click', () => { 
+        sidebar.classList.add('mobile-visible'); 
+        toggler.classList.add('d-none'); 
+    });
+    
+    closeBtn.addEventListener('click', () => { 
+        sidebar.classList.remove('mobile-visible'); 
+        toggler.classList.remove('d-none');
+    });
+
+    // Close sidebar when clicking outside
+    document.addEventListener('click', (e) => {
+        if (sidebar.classList.contains('mobile-visible') && 
+            !sidebar.contains(e.target) && 
+            e.target !== toggler &&
+            !toggler.contains(e.target)) {
+            sidebar.classList.remove('mobile-visible');
+            toggler.classList.remove('d-none');
+        }
+    });
+
+    // Flash auto-dismiss
+    setTimeout(() => {
+      document.querySelectorAll('.flash-message').forEach(alert => {
+        if (alert && alert.classList.contains('show')) {
+          new bootstrap.Alert(alert).close();
+        }
+      });
+    }, 7000);
+
+    // Map setup - Start with a world view instead of waiting for location
+    const map = L.map('live-map', { zoomControl: false, attributionControl: false, preferCanvas: true })
+                .setView([20, 0], 2); // Start with world view
+    
+    const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { 
         maxZoom: 19,
+        attribution: '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
     }).addTo(map);
+    
+    const satelliteLayer = L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', { 
+        maxZoom: 19,
+        attribution: 'Tiles &copy; Esri &mdash; Source: Esri, i-cubed, USDA, USGS, AEX, GeoEye, Getmapping, Aerogrid, IGN, IGP, UPR-EGP, and the GIS User Community'
+    });
+    
+    let isSatelliteView = false;
 
-    const marker = L.marker([0,0]).addTo(map);
-    const polyline = L.polyline([], {color: '#2E7D32'}).addTo(map);
+    L.control.zoom({ position: 'bottomright' }).addTo(map);
+    L.control.attribution({ position: 'bottomleft' }).addTo(map);
+    
+    const driverIcon = L.divIcon({
+        html: '<i class="bi bi-geo-alt-fill" style="color: #e74c3c; font-size: 28px;"></i>',
+        className: 'driver-marker',
+        iconSize: [28, 28],
+        iconAnchor: [14, 28]
+    });
 
-    // --- WebSocket Setup ---
-    const sessionId = "{{ request.user.id }}";  // adjust if using separate session ID
-    const wsScheme = window.location.protocol === "https:" ? "wss" : "ws";
-    const socket = new WebSocket(`${wsScheme}://${window.location.host}/ws/live_drive/${sessionId}/`);
+    let marker = null;
+    const polyline = L.polyline([], {color: '#2E7D32', weight: 4}).addTo(map);
 
-    socket.onopen = () => console.log("WebSocket connected.");
-    socket.onclose = () => console.log("WebSocket disconnected.");
+    // Map resize handling
+    function resizeMap() { 
+        setTimeout(() => {
+            if (map) {
+                map.invalidateSize();
+            }
+        }, 100); 
+    }
+    
+    resizeMap();
+    
+    let resizeTimeout;
+    window.addEventListener("resize", () => {
+        clearTimeout(resizeTimeout);
+        resizeTimeout = setTimeout(resizeMap, 250);
+    });
 
-    socket.onmessage = function(e) {
-        const data = JSON.parse(e.data);
-        updateUI(data);
-    };
+    const coordsEl = document.getElementById("coordinates");
+    const areaEl = document.getElementById("location-area");
+    const accuracyEl = document.getElementById("location-accuracy");
+    const speedEl = document.getElementById("current-speed");
+    const limitEl = document.getElementById("current-limit");
+    const advisoryEl = document.getElementById("advisory-alert");
+    const accuracyWarning = document.getElementById("accuracy-warning");
 
-    function updateUI(data) {
-        // Speed / Limit
-        document.querySelector("#current-speed h2").textContent = data.driver_speed + " km/h";
-        document.querySelector("#current-limit h2").textContent = (data.speed_limit ?? "--") + " km/h";
+    // Create waiting overlay
+    const waitingOverlayElement = document.createElement("div");
+    waitingOverlayElement.className = "map-waiting-overlay";
+    waitingOverlayElement.innerHTML = `<i class="bi bi-geo-alt-fill" style="font-size:2rem; margin-bottom:10px;"></i> Waiting for accurate location...`;
+    document.querySelector(".map-container").appendChild(waitingOverlayElement);
 
-        // Advisory
-        const advisoryEl = document.querySelector("#advisory-alert");
-        if(data.alert) {
-            advisoryEl.textContent = "⚠️ Overspeed! Slow down!";
-            advisoryEl.style.backgroundColor = "#D32F2F";
-            advisoryEl.style.color = "#fff";
-            // Play audio alert
-            const audio = new Audio("{% static 'sounds/alert.mp3' %}");
-            audio.play();
-        } else {
-            advisoryEl.textContent = "✅ Safe driving";
-            advisoryEl.style.backgroundColor = "#2E7D32";
-            advisoryEl.style.color = "#fff";
-        }
-
-        // Update Map
-        if(data.lat && data.lon) {
-            const latlng = [data.lat, data.lon];
-            marker.setLatLng(latlng);
-            polyline.addLatLng(latlng);
-            map.setView(latlng);
-        }
+    function haversineMeters(lat1, lon1, lat2, lon2) {
+        const R = 6371000;
+        const toRad = d => d * Math.PI / 180;
+        const dLat = toRad(lat2 - lat1);
+        const dLon = toRad(lon2 - lon1);
+        const a = Math.sin(dLat/2)**2 + Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) * Math.sin(dLon/2)**2;
+        return 2 * R * Math.asin(Math.sqrt(a));
     }
 
-    // --- Geolocation & Send to WebSocket ---
-    function sendLocation() {
-        if(navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(position => {
-                const payload = {
-                    lat: position.coords.latitude,
-                    lon: position.coords.longitude,
-                    speed: Math.round(position.coords.speed * 3.6 || 0) // m/s -> km/h
-                };
-                socket.send(JSON.stringify(payload));
+    function formatAreaName(address) {
+        const place = address.city || address.town || address.village || address.hamlet ||
+                      address.suburb || address.neighbourhood || address.locality || address.municipality;
+        const state = address.state || address.region || address.province || address.state_district;
+        const country = address.country;
+        return [place, state, country].filter(Boolean).join(', ');
+    }
+
+    // Simplified reverse geocoding - always try to get location name
+    function reverseGeocode(lat, lon, accuracy) {
+        accuracyEl.textContent = `${Math.round(accuracy)} meters`;
+        
+        // Show/hide accuracy warning
+        if (accuracy > 500) {
+            accuracyWarning.classList.remove('hidden');
+        } else {
+            accuracyWarning.classList.add('hidden');
+        }
+
+        // Always try to reverse geocode
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=16&addressdetails=1`)
+            .then(r => r.json())
+            .then(data => {
+                if (data && data.address) {
+                    areaEl.textContent = formatAreaName(data.address) || data.display_name || "Unknown area";
+                } else {
+                    areaEl.textContent = "Unknown area";
+                }
+            })
+            .catch(() => {
+                areaEl.textContent = "Unable to fetch area name";
             });
-        } else {
-            console.warn("Geolocation not supported by browser.");
+    }
+
+    async function fetchSpeedLimit(lat, lon) {
+        try {
+            const resp = await fetch(`/location/get_speed_limit/?lat=${lat}&lon=${lon}`);
+            if (!resp.ok) return null;
+            const data = await resp.json();
+            return data.speed_limit;
+        } catch (e) {
+            console.error("Error fetching speed limit:", e);
+            return null;
         }
     }
 
-    // Send location every 5 seconds
-    setInterval(sendLocation, 5000);
+    let lastSpeedLimit = null;
+    let lastSpeedLimitPos = null;
+    const SPEED_LIMIT_CACHE_DIST = 50; // meters
+
+    async function fetchSpeedLimitCached(lat, lon) {
+        if (lastSpeedLimitPos) {
+            const dist = haversineMeters(lat, lon, lastSpeedLimitPos.lat, lastSpeedLimitPos.lon);
+            if (dist < SPEED_LIMIT_CACHE_DIST && lastSpeedLimit !== null) return lastSpeedLimit;
+        }
+        const limit = await fetchSpeedLimit(lat, lon);
+        if (limit !== null) {
+            lastSpeedLimit = limit;
+            lastSpeedLimitPos = { lat, lon };
+        }
+        return limit;
+    }
+
+    let watchId = null;
+    let lastPos = null;
+    let isSessionActive = true;
+
+    async function onPosition(pos) {
+        if (!isSessionActive) return;
+        
+        const { latitude: lat, longitude: lon, accuracy, speed, timestamp } = pos.coords;
+
+        // Remove waiting overlay and create marker
+        if (!marker) {
+            waitingOverlayElement.style.display = "none";
+            marker = L.marker([lat, lon], { icon: driverIcon }).addTo(map);
+            map.setView([lat, lon], 15);
+        }
+
+        coordsEl.textContent = `${lat.toFixed(6)}, ${lon.toFixed(6)}  (±${Math.round(accuracy)}m)`;
+        reverseGeocode(lat, lon, accuracy);
+
+        const latlng = [lat, lon];
+        marker.setLatLng(latlng);
+        polyline.addLatLng(latlng);
+        
+        // Only pan if we've moved significantly
+        if (haversineMeters(map.getCenter().lat, map.getCenter().lng, lat, lon) > 100) {
+            map.panTo(latlng, { animate: true });
+        }
+
+        let computedSpeed = 0;
+        if (Number.isFinite(speed) && speed >= 0) {
+            computedSpeed = Math.round(speed * 3.6);
+        } else if (lastPos) {
+            const distance = haversineMeters(lastPos.lat, lastPos.lon, lat, lon);
+            const timeDiff = (timestamp - lastPos.timestamp) / 1000;
+            if (timeDiff > 0) computedSpeed = Math.round((distance / timeDiff) * 3.6);
+        }
+        
+        lastPos = { lat, lon, timestamp };
+        speedEl.textContent = computedSpeed + " km/h";
+
+        const currentLimit = await fetchSpeedLimitCached(lat, lon);
+        if (currentLimit !== null) {
+            limitEl.textContent = currentLimit + " km/h";
+        }
+
+        // Update location using the same endpoint as the working template
+        try {
+            const locationResp = await fetch(`/location/report-location/${SESSION_ID}/`, {
+                method: 'POST',
+                headers: { 
+                    'Content-Type': 'application/json', 
+                    'X-CSRFToken': getCookie('csrftoken') 
+                },
+                body: JSON.stringify({ 
+                    lat, 
+                    lon, 
+                    speed: computedSpeed 
+                })
+            });
+            
+            if (locationResp.ok) {
+                const locationData = await locationResp.json();
+                
+                // Update UI based on response
+                if (locationData.alert) {
+                    advisoryEl.innerHTML = '<h3><i class="bi bi-exclamation-triangle-fill"></i> Overspeed Warning!</h3><p>⚠️ You are exceeding the speed limit. Slow down!</p>';
+                    advisoryEl.classList.add("alert");
+                } else {
+                    advisoryEl.innerHTML = '<h3><i class="bi bi-check-circle-fill"></i> Driving Safely</h3><p>✅ You are within the speed limit. Good job!</p>';
+                    advisoryEl.classList.remove("alert");
+                }
+            }
+        } catch (error) {
+            console.error("Error updating location:", error);
+        }
+    }
+
+    function onGeoError(err) {
+        console.error("Geolocation error:", err);
+        const msg = err?.message || "Unable to get location";
+        coordsEl.textContent = msg;
+        areaEl.textContent = "Location access denied or unavailable";
+        
+        waitingOverlayElement.style.display = "flex";
+        waitingOverlayElement.innerHTML = `<i class="bi bi-exclamation-triangle"></i> ${msg}`;
+        
+        if (accuracyWarning) {
+            accuracyWarning.innerHTML = `<i class="bi bi-exclamation-triangle"></i> <strong>Location Error</strong><p class="mb-0">${msg}</p>`;
+            accuracyWarning.classList.remove('hidden');
+        }
+    }
+
+    function startTracking() {
+        if (!navigator.geolocation) {
+            const errorMsg = "Geolocation not supported";
+            coordsEl.textContent = errorMsg;
+            areaEl.textContent = errorMsg;
+            waitingOverlayElement.style.display = "flex";
+            waitingOverlayElement.innerHTML = `<i class="bi bi-exclamation-triangle"></i> ${errorMsg}`;
+            return;
+        }
+        
+        // First get current position to initialize the map
+        navigator.geolocation.getCurrentPosition(
+            function(pos) {
+                const { latitude: lat, longitude: lon } = pos.coords;
+                map.setView([lat, lon], 15);
+                
+                // Start watching position
+                if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+                watchId = navigator.geolocation.watchPosition(onPosition, onGeoError, {
+                    enableHighAccuracy: true,
+                    timeout: 15000,
+                    maximumAge: 0
+                });
+            },
+            onGeoError,
+            {
+                enableHighAccuracy: true,
+                timeout: 10000,
+                maximumAge: 0
+            }
+        );
+    }
+
+    // Map control handlers
+    document.getElementById('center-map').addEventListener('click', () => { 
+        if (marker) {
+            map.setView(marker.getLatLng(), 15);
+        }
+    });
+    
+    document.getElementById('toggle-satellite').addEventListener('click', () => {
+        if (isSatelliteView) { 
+            map.removeLayer(satelliteLayer); 
+            map.addLayer(osmLayer);
+        } else { 
+            map.removeLayer(osmLayer); 
+            map.addLayer(satelliteLayer);
+        }
+        isSatelliteView = !isSatelliteView;
+    });
+    
+    document.getElementById('refresh-map').addEventListener('click', () => {
+        map.invalidateSize();
+    });
+
+    // Start drive button handler
+    document.getElementById("start-drive-btn").addEventListener("click", () => {
+        document.getElementById("start-screen").classList.add("hidden");
+        document.getElementById("app-wrapper").classList.remove("hidden");
+        
+        // Small delay to ensure DOM is ready
+        setTimeout(() => {
+            map.invalidateSize();
+            startTracking();
+        }, 100);
+    });
+
+    function getCookie(name) {
+        let cookieValue = null;
+        if (document.cookie && document.cookie !== '') {
+            document.cookie.split(';').forEach(cookie => {
+                const c = cookie.trim();
+                if (c.startsWith(name + '=')) {
+                    cookieValue = decodeURIComponent(c.substring(name.length + 1));
+                }
+            });
+        }
+        return cookieValue;
+    }
+
+    // Stop drive functionality
+    document.getElementById('stop-drive-btn').addEventListener('click', function() {
+        if (confirm('Are you sure you want to end this driving session? All data will be saved.')) {
+            endSession(true); // true indicates manual stop
+        }
+    });
+
+    // Enhanced session ending with redirect
+    async function endSession(manualStop = false) {
+        isSessionActive = false;
+        
+        if (watchId !== null) {
+            navigator.geolocation.clearWatch(watchId);
+            watchId = null;
+        }
+        
+        try {
+            const response = await fetch(`/location/end_session/${SESSION_ID}/`, {
+                method: "POST",
+                headers: { 
+                    "X-CSRFToken": getCookie("csrftoken"),
+                    "Content-Type": "application/json"
+                },
+                body: JSON.stringify({ manual_stop: manualStop })
+            });
+            
+            if (response.ok) {
+                // Remove beforeunload listener to prevent double-ending
+                window.removeEventListener("beforeunload", handleBeforeUnload);
+                
+                // Redirect to dashboard after a brief delay
+                setTimeout(() => {
+                    window.location.href = "{% url 'dashboard' %}";
+                }, 500);
+            }
+        } catch (error) {
+            console.error("Error ending session:", error);
+            // Still redirect even if there's an error
+            window.location.href = "{% url 'dashboard' %}";
+        }
+    }
+
+    // Navigation prevention
+    function handleBeforeUnload(e) {
+        if (isSessionActive) {
+            e.preventDefault();
+            e.returnValue = "If you leave this page, your current driving session will be automatically ended.";
+            return e.returnValue;
+        }
+    }
+
+    function handleLinkClick(e) {
+        if (isSessionActive && e.target.closest('a') && !e.target.closest('a').href.includes('live_drive')) {
+            e.preventDefault();
+            const navigationModal = new bootstrap.Modal(document.getElementById('navigationWarningModal'));
+            document.getElementById('confirmLeave').onclick = function() {
+                endSession(false);
+                navigationModal.hide();
+                window.location.href = e.target.closest('a').href;
+            };
+            navigationModal.show();
+        }
+    }
+
+    // Set up event listeners
+    window.addEventListener("beforeunload", handleBeforeUnload);
+    window.addEventListener("pagehide", () => { if (isSessionActive) endSession(false); });
+    document.addEventListener("visibilitychange", function () {
+        if (document.visibilityState === "hidden" && isSessionActive) endSession(false);
+    });
+    document.addEventListener("click", handleLinkClick);
+
+    // End session hooks
+    window.__endSession = function() { endSession(false); };
 });
 </script>
-{% endblock %}
+
+</body>
+</html>

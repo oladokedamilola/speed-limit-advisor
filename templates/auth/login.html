@@ -1,9 +1,10 @@
 {% extends 'base.html' %}
+{% load static %}
 
 {% block title %}Login - DriveSense{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'css/styles.css' %}">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons/font/bootstrap-icons.css" rel="stylesheet">
 <style>
 .login-container {
     max-width: 450px;
@@ -18,26 +19,101 @@
     text-align: center;
     margin-bottom: 25px;
 }
+.form-control.is-invalid {
+    border-color: #dc3545;
+}
+.invalid-feedback {
+    color: #dc3545;
+    font-size: 0.875em;
+}
 </style>
 {% endblock %}
 
 {% block content %}
 <div class="login-container">
     <h2><i class="bi bi-box-arrow-in-right"></i> Login</h2>
-    <form method="post" action="{% url 'login' %}">
+
+    {% if messages %}
+        {% for message in messages %}
+            <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                {{ message }}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            </div>
+        {% endfor %}
+    {% endif %}
+
+    <form method="post" action="{% url 'login' %}" novalidate>
         {% csrf_token %}
+
+        <!-- Username/Email -->
         <div class="mb-3">
-            <label for="email" class="form-label">Email address</label>
-            <input type="email" class="form-control" id="email" name="email" required placeholder="you@example.com">
+            <label for="id_username" class="form-label">Email</label>
+            {{ form.username }}
+            {% if form.username.errors %}
+                <div class="invalid-feedback d-block">
+                    {{ form.username.errors|striptags }}
+                </div>
+            {% endif %}
         </div>
+
+        <!-- Password with toggle -->
         <div class="mb-3">
-            <label for="password" class="form-label">Password</label>
-            <input type="password" class="form-control" id="password" name="password" required placeholder="Enter password">
+            <label for="id_password" class="form-label">Password</label>
+            <div class="input-group">
+                {{ form.password }}
+                <button type="button" class="btn btn-outline-secondary toggle-password" data-target="id_password">
+                    <i class="bi bi-eye"></i>
+                </button>
+            </div>
+            {% if form.password.errors %}
+                <div class="invalid-feedback d-block">
+                    {{ form.password.errors|striptags }}
+                </div>
+            {% endif %}
+            <div class="text-end mt-1">
+                <a href="#" class="small text-decoration-none">Forgot password?</a>
+            </div>
         </div>
-        <button type="submit" class="btn btn-primary w-100"><i class="bi bi-box-arrow-in-right"></i> Login</button>
+
+        <!-- Submit -->
+        <button type="submit" class="btn btn-primary w-100 py-2 shadow-sm">
+            <i class="bi bi-box-arrow-in-right"></i> Login
+        </button>
     </form>
-    <p class="text-center mt-3">
-        Don't have an account? <a href="{% url 'register' %}" class="text-decoration-none">Register here</a>
+
+    <p class="mt-4 text-center text-muted small">
+        Don't have an account?
+        <a href="{% url 'register' %}" class="fw-semibold text-decoration-none">Register here</a>
     </p>
 </div>
 {% endblock %}
+
+{% block extra_js %}
+<script>
+  // Toggle password visibility
+  document.querySelectorAll(".toggle-password").forEach(button => {
+    button.addEventListener("click", () => {
+      const inputId = button.getAttribute("data-target");
+      const input = document.getElementById(inputId);
+      const icon = button.querySelector("i");
+
+      if (input.type === "password") {
+        input.type = "text";
+        icon.classList.replace("bi-eye", "bi-eye-slash");
+      } else {
+        input.type = "password";
+        icon.classList.replace("bi-eye-slash", "bi-eye");
+      }
+    });
+  });
+</script>
+{% endblock %}
+
+{% block footer %}
+<!-- Footer Section -->
+<footer class="footer bg-dark text-white py-4">
+  <div class="container text-center">
+    <p>&copy; 2025 SecureLink 360. All Rights Reserved.</p>
+  </div>
+</footer>
+{% endblock footer %}

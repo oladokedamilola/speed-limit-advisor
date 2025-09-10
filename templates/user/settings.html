@@ -1,40 +1,116 @@
 {% extends 'base_user.html' %}
-{% block title %}Settings - DriveSense{% endblock %}
+{% load static %}
+{% block title %}Update Profile - DriveSense{% endblock %}
 
 {% block content %}
 <div class="container mt-4">
-    <h2>Profile Settings</h2>
-    <form method="post" enctype="multipart/form-data">
-        {% csrf_token %}
-        <div class="mb-3">
-            <label class="form-label">Full Name</label>
-            <input type="text" class="form-control" name="full_name" value="{{ user.full_name }}">
+    <div class="row justify-content-center">
+        <div class="col-md-8 col-lg-7">
+            <h2 class="text-center mb-4">Profile Settings</h2>
+            <form method="post" enctype="multipart/form-data" class="p-4 border rounded shadow-sm bg-white">
+                {% csrf_token %}
+                <div class="mb-3">
+                    <label class="form-label">Full Name</label>
+                    <input type="text" class="form-control" name="full_name" value="{{ user.full_name }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Email (cannot change)</label>
+                    <input type="email" class="form-control" value="{{ user.email }}" disabled>
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Phone Number</label>
+                    <input type="text" class="form-control" name="phone_number" value="{{ user.phone_number }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Address</label>
+                    <input type="text" class="form-control" name="address" value="{{ user.address }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Date of Birth</label>
+                    <input type="date" class="form-control" name="date_of_birth" value="{{ user.date_of_birth|date:'Y-m-d' }}">
+                </div>
+                <div class="mb-3">
+                    <label class="form-label">Bio</label>
+                    <textarea class="form-control" name="bio">{{ user.bio }}</textarea>
+                </div>
+
+                <!-- Profile Image Section -->
+                <div class="mb-3">
+                    <label class="form-label">Profile Image</label><br>
+                    <div class="profile-img-wrapper mb-2">
+                        <img id="profilePreview"
+                             src="{% if user.profile_image %}{{ user.profile_image.url }}{% else %}{% static 'img/default-profile.png' %}{% endif %}"
+                             alt="Profile Image"
+                             class="img-thumbnail rounded"
+                             style="max-width: 150px; height: auto;">
+                        {% if user.profile_image %}
+                        <!-- Trash Icon -->
+                        <button type="button" id="deleteProfileImage" class="delete-icon btn btn-sm btn-danger rounded-circle" title="Remove Image">
+                            <i class="fas fa-trash"></i>
+                        </button>
+                        {% endif %}
+                    </div>
+                    <input type="file" class="form-control mt-2" name="profile_image" id="profileInput" accept="image/*">
+                    <!-- Hidden input to flag deletion -->
+                    <input type="hidden" name="delete_profile_image" id="deleteProfileImageInput" value="0">
+                </div>
+
+                <div class="d-grid">
+                    <button class="btn btn-primary">Save Changes</button>
+                </div>
+            </form>
         </div>
-        <div class="mb-3">
-            <label class="form-label">Email (cannot change)</label>
-            <input type="email" class="form-control" value="{{ user.email }}" disabled>
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Phone Number</label>
-            <input type="text" class="form-control" name="phone_number" value="{{ user.phone_number }}">
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Address</label>
-            <input type="text" class="form-control" name="address" value="{{ user.address }}">
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Date of Birth</label>
-            <input type="date" class="form-control" name="date_of_birth" value="{{ user.date_of_birth|date:'Y-m-d' }}">
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Bio</label>
-            <textarea class="form-control" name="bio">{{ user.bio }}</textarea>
-        </div>
-        <div class="mb-3">
-            <label class="form-label">Profile Image</label>
-            <input type="file" class="form-control" name="profile_image">
-        </div>
-        <button class="btn btn-primary">Save Changes</button>
-    </form>
+    </div>
 </div>
+
+<!-- Styles for delete icon overlay -->
+<style>
+.profile-img-wrapper {
+    position: relative;
+    display: inline-block;
+}
+.delete-icon {
+    position: absolute;
+    top: 5px;
+    right: 5px;
+    display: none;
+    padding: 4px 6px;
+}
+.profile-img-wrapper:hover .delete-icon {
+    display: block;
+}
+</style>
+
+<!-- FontAwesome for trash icon -->
+<script src="https://kit.fontawesome.com/a076d05399.js" crossorigin="anonymous"></script>
+
+<!-- Live preview + delete logic -->
+<script>
+const profileInput = document.getElementById("profileInput");
+const profilePreview = document.getElementById("profilePreview");
+const deleteBtn = document.getElementById("deleteProfileImage");
+const deleteInput = document.getElementById("deleteProfileImageInput");
+
+// Live preview on upload
+profileInput?.addEventListener("change", function(event) {
+    const file = event.target.files[0];
+    if (file) {
+        const reader = new FileReader();
+        reader.onload = e => {
+            profilePreview.src = e.target.result;
+            if (deleteBtn) deleteBtn.style.display = "block";
+            deleteInput.value = "0";
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+// Handle delete click
+deleteBtn?.addEventListener("click", function() {
+    profilePreview.src = "{% static 'img/default-profile.png' %}";
+    profileInput.value = "";
+    deleteInput.value = "1";
+    this.style.display = "none";
+});
+</script>
 {% endblock %}

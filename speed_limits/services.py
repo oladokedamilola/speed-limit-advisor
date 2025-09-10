@@ -2,6 +2,7 @@ import datetime
 import math
 import requests
 from typing import Optional, Tuple
+from django.utils import timezone
 
 from .models import RoadSegment, SpeedLimitRecord
 
@@ -14,6 +15,7 @@ DEFAULT_SPEED_RULES = {
     "motorway": 120,
 }
 
+
 def _build_overpass_query(lat: float, lon: float, radius_m: int = 40) -> str:
     """Find closest road (way) with a maxspeed tag around the point"""
     return f"""
@@ -21,6 +23,7 @@ def _build_overpass_query(lat: float, lon: float, radius_m: int = 40) -> str:
     way(around:{radius_m},{lat},{lon})[highway][maxspeed];
     out tags ids center 1;
     """
+
 
 def _parse_maxspeed(tag_value: str) -> Optional[int]:
     """Convert OSM maxspeed strings to integer km/h"""
@@ -46,12 +49,14 @@ def _parse_maxspeed(tag_value: str) -> Optional[int]:
     except ValueError:
         return None
 
+
 def _haversine_km(lat1, lon1, lat2, lon2):
     R = 6371.0
     dlat = math.radians(lat2 - lat1)
     dlon = math.radians(lon2 - lon1)
     a = math.sin(dlat/2)**2 + math.cos(math.radians(lat1))*math.cos(math.radians(lat2))*math.sin(dlon/2)**2
     return 2 * R * math.asin(math.sqrt(a))
+
 
 def get_default_speed(lat: float, lon: float) -> Tuple[int, dict]:
     """Return fallback speed limit and metadata if OSM fails"""
@@ -72,16 +77,19 @@ def get_default_speed(lat: float, lon: float) -> Tuple[int, dict]:
     }
     return limit, meta
 
+
 def get_speed_limit_for_point(lat: float, lon: float) -> Tuple[Optional[int], dict]:
     """
     Returns (speed_limit_kmh, metadata)
     Checks cache → OSM → fallback default
     """
     # 1. Check recent cached record (~50m, last 12h)
-    twelve_hours_ago = datetime.datetime.utcnow() - datetime.timedelta(hours=12)
-    cached = (SpeedLimitRecord.objects
-              .filter(retrieved_at__gte=twelve_hours_ago)
-              .order_by("-retrieved_at")[:200])
+    twelve_hours_ago = timezone.now() - datetime.timedelta(hours=12)  # ✅ timezone-aware
+    cached = (
+        SpeedLimitRecord.objects
+        .filter(retrieved_at__gte=twelve_hours_ago)
+        .order_by("-retrieved_at")[:200]
+    )
     for rec in cached:
         if _haversine_km(lat, lon, rec.lat, rec.lon) <= 0.05:  # ~50m
             return rec.limit_value, {
@@ -105,6 +113,7 @@ def get_speed_limit_for_point(lat: float, lon: float) -> Tuple[Optional[int], di
     best_limit = None
     best_way = None
     best_name = None
+    road_type = "unknown"
 
     for el in data.get("elements", []):
         tags = el.get("tags", {})
@@ -129,6 +138,7 @@ def get_speed_limit_for_point(lat: float, lon: float) -> Tuple[Optional[int], di
             lon=lon,
             limit_value=best_limit,
             source="OSM_MAXSPEED",
+            retrieved_at=timezone.now(),  # ✅ always store tz-aware datetime
         )
         return best_limit, {
             "source": rec.source,
