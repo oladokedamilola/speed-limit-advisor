@@ -4,8 +4,20 @@
 
 {% block content %}
 <div class="container mt-4">
-    <h2>Statistics & Reports</h2>
-    <canvas id="speedChart" style="max-width: 900px;"></canvas>
+
+    <!-- Page Title -->
+    <h2 class="mb-4 text-center">Statistics & Reports</h2>
+
+    <!-- Chart Card -->
+    <div class="card shadow rounded-4 p-4 mb-5" style="max-width: 950px; margin: auto;">
+        <div class="card-body">
+            <h5 class="card-title text-center mb-4">Speed vs Speed Limit Over Time</h5>
+            <div style="position: relative; height: 400px;">
+                <canvas id="speedChart"></canvas>
+            </div>
+        </div>
+    </div>
+
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
@@ -39,9 +51,10 @@ new Chart(ctx, {
     data: chartData,
     options: {
         responsive: true,
+        maintainAspectRatio: false, // important so it respects height
         plugins: {
             legend: { position: 'top' },
-            title: { display: true, text: 'Speed vs Speed Limit Over Time' }
+            title: { display: false }
         },
         scales: {
             y: { beginAtZero: true }

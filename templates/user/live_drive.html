@@ -3,7 +3,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Live Drive 🛑 - DriveSense</title>
+  <title>Live Drive - DriveSense</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
 
   <!-- Google Fonts -->
@@ -15,7 +15,7 @@
   <link rel="shortcut icon" href="{% static 'images/fav.png' %}" type="image/x-icon">
 
   <style>
-    /* Root color variables for theming */
+     /* Root color variables for theming */
     :root {
       --primary-color: #2e7d32; /* Forest green */
       --secondary-color: #fff9c4; /* Light yellow */
@@ -541,6 +541,59 @@
       font-weight: 600;
     }
 
+    /* Refresh button animation */
+    .refreshing {
+      animation: spin 1s linear infinite;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    /* Map refresh animation */
+    .map-refreshing {
+      position: relative;
+    }
+    
+    .map-refreshing::after {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.7);
+      z-index: 998;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' width='48' height='48'%3E%3Cpath fill='none' d='M0 0h24v24H0z'/%3E%3Cpath d='M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1 8-8 8 8 0 0 1-8 8z' opacity='.5'/%3E%3Cpath d='M12 6a1 1 0 0 0-1 1v4a1 1 0 0 0 .29.71l2 2a1 1 0 0 0 1.42-1.42L13 10.59V7a1 1 0 0 0-1-1z'/%3E%3C/svg%3E");
+      background-repeat: no-repeat;
+      background-position: center;
+      animation: pulse 1.5s infinite;
+    }
+    
+    @keyframes pulse {
+      0% { opacity: 0.6; }
+      50% { opacity: 0.8; }
+      100% { opacity: 0.6; }
+    }
+
+    /* Location detection status */
+    .location-status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 10px;
+      font-size: 0.9rem;
+    }
+    
+    .location-status .spinner-border {
+      width: 1rem;
+      height: 1rem;
+    }
+
     /* Responsive adjustments */
     @media (max-width: 1200px) {
       .container {
@@ -816,11 +869,11 @@
 
     <div class="container">
       <header>
-          <h1>Live Drive 🛑 Dashboard</h1>
-          <p class="description">Real-time monitoring of your vehicle's speed and location</p>
+          <h1>Live Drive Dashboard 🚗</h1>
+          <p class="description">Real-time monitoring of your vehicle's speed, location, and driving behavior</p>
           <!-- Stop Drive Button -->
           <button class="btn btn-danger stop-drive-btn" id="stop-drive-btn">
-            <i class="bi bi-stop-fill"></i> Stop Drive
+            <i class="bi bi-stop-fill"></i> End Drive
           </button>
       </header>
       
@@ -829,7 +882,7 @@
               <div id="live-map"></div>
               <div class="map-overlay">
                   <i class="bi bi-geo-alt-fill"></i> 
-                  <span id="coordinates">Click "Start Drive"…</span>
+                  <span id="coordinates">Click "Start Drive" to begin tracking...</span>
               </div>
               <div class="map-border-indicator">
                   <i class="bi bi-check-circle-fill"></i> Map properly contained
@@ -867,31 +920,28 @@
       <div class="location-details">
         <div class="location-detail">
           <h4>Area Name</h4>
-          <p id="location-area">Detecting...</p>
+          <p id="location-area">Detecting location...</p>
         </div>
-        <div class="location-detail">
-          <h4>Accuracy</h4>
-          <p id="location-accuracy">-- meters</p>
-        </div>
+      </div>
+      <div class="location-status" id="location-status">
+        <div class="spinner-border spinner-border-sm text-primary" role="status"></div>
+        <span>Waiting for location detection...</span>
       </div>
     </div>
 
     <div id="advisory-alert" class="advisory-panel">
       <h3><i class="bi bi-info-circle"></i> Driving Status</h3>
-      <p>Waiting for location data...</p>
+      <p>Waiting for location data to begin monitoring...</p>
     </div>
     
     <div class="control-panel">
       <h3>Map Controls</h3>
       <div class="btn-group">
-        <button class="btn btn-primary" id="center-map">
-          <i class="bi bi-geo-alt"></i> Center Map
-        </button>
         <button class="btn btn-outline" id="toggle-satellite">
           <i class="bi bi-globe"></i> Toggle Satellite
         </button>
-        <button class="btn btn-outline" id="refresh-map">
-          <i class="bi bi-arrow-clockwise"></i> Refresh Map
+        <button class="btn btn-outline" id="refresh-location">
+          <i class="bi bi-arrow-clockwise"></i> Refresh Location
         </button>
       </div>
     </div>
@@ -921,7 +971,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
 <script>
 document.addEventListener("DOMContentLoaded", function() {
-    const DRIVER_ID = "{{ driver_session.driver_id }}";
+    const DRIVER_ID = "{{ driver_id }}";
     const SESSION_ID = "{{ driver_session.id }}";
     
     // Sidebar toggle functionality
@@ -959,9 +1009,9 @@ document.addEventListener("DOMContentLoaded", function() {
       });
     }, 7000);
 
-    // Map setup - Start with a world view instead of waiting for location
+    // Map setup - Start with a blank view instead of default location
     const map = L.map('live-map', { zoomControl: false, attributionControl: false, preferCanvas: true })
-                .setView([20, 0], 2); // Start with world view
+                .setView([0, 0], 1); // Start with blank view
     
     const osmLayer = L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', { 
         maxZoom: 19,
@@ -1007,11 +1057,13 @@ document.addEventListener("DOMContentLoaded", function() {
 
     const coordsEl = document.getElementById("coordinates");
     const areaEl = document.getElementById("location-area");
-    const accuracyEl = document.getElementById("location-accuracy");
     const speedEl = document.getElementById("current-speed");
     const limitEl = document.getElementById("current-limit");
     const advisoryEl = document.getElementById("advisory-alert");
     const accuracyWarning = document.getElementById("accuracy-warning");
+    const refreshBtn = document.getElementById("refresh-location");
+    const mapContainer = document.querySelector(".map-container");
+    const locationStatus = document.getElementById("location-status");
 
     // Create waiting overlay
     const waitingOverlayElement = document.createElement("div");
@@ -1028,37 +1080,68 @@ document.addEventListener("DOMContentLoaded", function() {
         return 2 * R * Math.asin(Math.sqrt(a));
     }
 
-    function formatAreaName(address) {
-        const place = address.city || address.town || address.village || address.hamlet ||
-                      address.suburb || address.neighbourhood || address.locality || address.municipality;
-        const state = address.state || address.region || address.province || address.state_district;
-        const country = address.country;
-        return [place, state, country].filter(Boolean).join(', ');
+    function updateLocationStatus(status, isError = false) {
+        if (!locationStatus) return;
+        
+        const spinner = locationStatus.querySelector('.spinner-border');
+        const text = locationStatus.querySelector('span');
+        
+        if (isError) {
+            spinner.classList.remove('text-primary');
+            spinner.classList.add('text-danger');
+            text.innerHTML = `<span class="text-danger">${status}</span>`;
+        } else {
+            spinner.classList.remove('text-danger');
+            spinner.classList.add('text-primary');
+            text.textContent = status;
+        }
     }
 
     // Simplified reverse geocoding - always try to get location name
     function reverseGeocode(lat, lon, accuracy) {
-        accuracyEl.textContent = `${Math.round(accuracy)} meters`;
-        
         // Show/hide accuracy warning
         if (accuracy > 500) {
             accuracyWarning.classList.remove('hidden');
+            updateLocationStatus("Low accuracy location detected. Trying to improve...");
         } else {
             accuracyWarning.classList.add('hidden');
+            updateLocationStatus("Accurate location detected");
         }
 
+        // Update location status
+        updateLocationStatus("Detecting location details...");
+
         // Always try to reverse geocode
-        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=16&addressdetails=1`)
-            .then(r => r.json())
+        fetch(`https://nominatim.openstreetmap.org/reverse?format=json&lat=${lat}&lon=${lon}&zoom=18&addressdetails=1`)
+            .then(r => {
+                if (!r.ok) throw new Error("Geocoding service unavailable");
+                return r.json();
+            })
             .then(data => {
                 if (data && data.address) {
-                    areaEl.textContent = formatAreaName(data.address) || data.display_name || "Unknown area";
+                    // Try to get the most specific location name available
+                    const place = data.address.village || data.address.town || data.address.city || 
+                                 data.address.municipality || data.address.county || data.address.state;
+                    const country = data.address.country;
+                    
+                    if (place && country) {
+                        areaEl.textContent = `${place}, ${country}`;
+                    } else if (data.display_name) {
+                        // Use the full display name as fallback
+                        areaEl.textContent = data.display_name;
+                    } else {
+                        areaEl.textContent = "Unknown area";
+                    }
+                    
+                    updateLocationStatus("Location detected successfully");
                 } else {
                     areaEl.textContent = "Unknown area";
+                    updateLocationStatus("Could not determine location name", true);
                 }
             })
             .catch(() => {
                 areaEl.textContent = "Unable to fetch area name";
+                updateLocationStatus("Location service unavailable", true);
             });
     }
 
@@ -1093,12 +1176,15 @@ document.addEventListener("DOMContentLoaded", function() {
 
     let watchId = null;
     let lastPos = null;
-    let isSessionActive = true;
+    let isSessionActive = false;
 
-    async function onPosition(pos) {
+    async function onPosition(pos, isManualRefresh = false) {
         if (!isSessionActive) return;
         
         const { latitude: lat, longitude: lon, accuracy, speed, timestamp } = pos.coords;
+
+        // Update location status
+        updateLocationStatus("Processing location data...");
 
         // Remove waiting overlay and create marker
         if (!marker) {
@@ -1112,10 +1198,14 @@ document.addEventListener("DOMContentLoaded", function() {
 
         const latlng = [lat, lon];
         marker.setLatLng(latlng);
-        polyline.addLatLng(latlng);
         
-        // Only pan if we've moved significantly
-        if (haversineMeters(map.getCenter().lat, map.getCenter().lng, lat, lon) > 100) {
+        // Only add to polyline if not a manual refresh
+        if (!isManualRefresh) {
+            polyline.addLatLng(latlng);
+        }
+        
+        // Only pan if we've moved significantly or it's a manual refresh
+        if (isManualRefresh || haversineMeters(map.getCenter().lat, map.getCenter().lng, lat, lon) > 100) {
             map.panTo(latlng, { animate: true });
         }
 
@@ -1181,6 +1271,8 @@ document.addEventListener("DOMContentLoaded", function() {
             accuracyWarning.innerHTML = `<i class="bi bi-exclamation-triangle"></i> <strong>Location Error</strong><p class="mb-0">${msg}</p>`;
             accuracyWarning.classList.remove('hidden');
         }
+        
+        updateLocationStatus(msg, true);
     }
 
     function startTracking() {
@@ -1190,14 +1282,19 @@ document.addEventListener("DOMContentLoaded", function() {
             areaEl.textContent = errorMsg;
             waitingOverlayElement.style.display = "flex";
             waitingOverlayElement.innerHTML = `<i class="bi bi-exclamation-triangle"></i> ${errorMsg}`;
+            updateLocationStatus(errorMsg, true);
             return;
         }
+        
+        updateLocationStatus("Requesting location access...");
         
         // First get current position to initialize the map
         navigator.geolocation.getCurrentPosition(
             function(pos) {
                 const { latitude: lat, longitude: lon } = pos.coords;
                 map.setView([lat, lon], 15);
+                
+                updateLocationStatus("Location access granted. Starting tracking...");
                 
                 // Start watching position
                 if (watchId !== null) navigator.geolocation.clearWatch(watchId);
@@ -1215,14 +1312,27 @@ document.addEventListener("DOMContentLoaded", function() {
             }
         );
     }
+    
+    // Function to manually refresh location
+    function refreshLocation() {
+        if (!navigator.geolocation) return;
+        
+        updateLocationStatus("Refreshing location...");
+        
+        navigator.geolocation.getCurrentPosition(
+            (pos) => {
+                onPosition(pos, true);
+            },
+            onGeoError,
+            {
+                enableHighAccuracy: true,
+                timeout: 15000,
+                maximumAge: 0
+            }
+        );
+    }
 
     // Map control handlers
-    document.getElementById('center-map').addEventListener('click', () => { 
-        if (marker) {
-            map.setView(marker.getLatLng(), 15);
-        }
-    });
-    
     document.getElementById('toggle-satellite').addEventListener('click', () => {
         if (isSatelliteView) { 
             map.removeLayer(satelliteLayer); 
@@ -1234,14 +1344,14 @@ document.addEventListener("DOMContentLoaded", function() {
         isSatelliteView = !isSatelliteView;
     });
     
-    document.getElementById('refresh-map').addEventListener('click', () => {
-        map.invalidateSize();
-    });
+    // Refresh location button handler
+    refreshBtn.addEventListener('click', refreshLocation);
 
     // Start drive button handler
     document.getElementById("start-drive-btn").addEventListener("click", () => {
         document.getElementById("start-screen").classList.add("hidden");
         document.getElementById("app-wrapper").classList.remove("hidden");
+        isSessionActive = true;
         
         // Small delay to ensure DOM is ready
         setTimeout(() => {
@@ -1285,8 +1395,7 @@ document.addEventListener("DOMContentLoaded", function() {
                 headers: { 
                     "X-CSRFToken": getCookie("csrftoken"),
                     "Content-Type": "application/json"
-                },
-                body: JSON.stringify({ manual_stop: manualStop })
+                }
             });
             
             if (response.ok) {
